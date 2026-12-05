@@ -1,0 +1,16 @@
+KdeIsIt
+Copyright (C) 2026 Jozef Martinský
+
+Tento program je slobodný softvér pod licenciou GNU GPL verzie 2 alebo
+(podľa vašej voľby) akejkoľvek neskoršej verzie. Plné znenie: LICENSE.
+
+Pôvod
+-----
+Engine v src/engine/ (index súborov, hľadanie, sledovanie zmien) vznikol ako
+fork jadra programu FSearch (https://github.com/cboxdoerfer/fsearch), ktorého
+autorom je Christian Boxdörfer s prispievateľmi, licencia GPL-2.0-or-later.
+Východiskový stav: FSearch master, commit 4cbda1cc (3. 12. 2026).
+
+FSearch bol pre nás inšpiráciou a základom; KdeIsIt odvtedy vyvíjame
+samostatne, okno pre KDE Plasma, doplnok KRunner aj úpravy enginu sú naše.
+Názvy funkcií fsearch_* v engine sú pozostatkom tohto pôvodu.

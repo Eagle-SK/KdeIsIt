@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;
+Actions=kdeisitSearchFolder;
+X-KDE-Priority=TopLevel
+
+[Desktop Action kdeisitSearchFolder]
+Name=Search in This Folder (KdeIsIt)
+Name[sk]=Hľadať v tomto priečinku (KdeIsIt)
+Name[cs]=Hledat v této složce (KdeIsIt)
+Name[de]=In diesem Ordner suchen (KdeIsIt)
+Name[pl]=Szukaj w tym katalogu (KdeIsIt)
+Name[hu]=Keresés ebben a mappában (KdeIsIt)
+Name[uk]=Шукати в цій теці (KdeIsIt)
+Icon=system-search
+Exec=kdeisit --folder %f

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>sk.martinsky.kdeisit</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <name>KdeIsIt</name>
+  <summary>Lightning-fast file search by name</summary>
+  <summary xml:lang="sk">Bleskové vyhľadávanie súborov podľa názvu</summary>
+  <description>
+    <p>KdeIsIt finds files and folders by name instantly, in the spirit of Everything on Windows. Results appear while you type, even with hundreds of thousands of files.</p>
+    <p xml:lang="sk">KdeIsIt nájde súbory a priečinky podľa názvu okamžite, v duchu programu Everything vo Windows. Výsledky sa zobrazujú už počas písania, aj pri stovkách tisíc súborov.</p>
+    <p>The index is kept up to date live without administrator rights. Search a single folder from Dolphin's context menu, or open results directly in Dolphin with the kdeisit:/ address.</p>
+    <p xml:lang="sk">Index sa aktualizuje priebežne bez práv správcu. Z ponuky Dolphinu môžete hľadať v jednom priečinku, alebo výsledky otvoriť priamo v Dolphine cez adresu kdeisit:/.</p>
+  </description>
+  <url type="homepage">https://github.com/Eagle-SK/KdeIsIt</url>
+  <url type="bugtracker">https://github.com/Eagle-SK/KdeIsIt/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Eagle-SK/KdeIsIt/main/docs/screenshots/search.png</image>
+    </screenshot>
+  </screenshots>
+  <launchable type="desktop-id">sk.martinsky.kdeisit.desktop</launchable>
+  <developer id="sk.martinsky">
+    <name>Jozef Martinský</name>
+  </developer>
+  <provides>
+    <binary>kdeisit</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-05"/>
+  </releases>
+</component>

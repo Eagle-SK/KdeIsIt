@@ -1,0 +1,21 @@
+{
+    "KDE-KIO-Protocols": {
+        "kdeisit": {
+            "Class": ":local",
+            "Icon": "system-search",
+            "deleting": true,
+            "input": "none",
+            "linking": false,
+            "listing": ["Name", "Type", "Size", "Date", "AccessDate", "Access", "Owner", "Group", "Link"],
+            "makedir": false,
+            "maxInstances": 20,
+            "moving": false,
+            "output": "filesystem",
+            "protocol": "kdeisit",
+            "reading": true,
+            "source": false,
+            "writing": false,
+            "determineMimetypeFromExtension": true
+        }
+    }
+}

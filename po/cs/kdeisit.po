@@ -1,0 +1,219 @@
+# Preklad KdeIsIt (cs).
+# Copyright (C) 2026 Jozef Martinský
+# This file is distributed under the same license as the KdeIsIt package.
+# Strojový preklad, čaká na kontrolu rodeným hovoriacim.
+msgid ""
+msgstr ""
+"Project-Id-Version: kdeisit\n"
+"Report-Msgid-Bugs-To: martinsky@speedex.sk\n"
+"POT-Creation-Date: 2026-12-05 12:03+0100\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: src/app/main.cpp:18
+#, kde-format
+msgctxt "@title"
+msgid "KdeIsIt"
+msgstr "KdeIsIt"
+
+#: src/app/main.cpp:20
+#, kde-format
+msgctxt "@info"
+msgid "Lightning-fast file search by name"
+msgstr "Bleskové vyhledávání souborů podle názvu"
+
+#: src/app/main.cpp:22
+#, kde-format
+msgctxt "@info:credit"
+msgid "© 2026 Jozef Martinský"
+msgstr "© 2026 Jozef Martinský"
+
+#: src/app/main.cpp:25
+#, kde-format
+msgctxt "@info:credit"
+msgid "Author of FSearch, which the search engine was forked from"
+msgstr "Autor programu FSearch, ze kterého vychází vyhledávací engine"
+
+#: src/app/main.cpp:35
+#, kde-format
+msgctxt "@info:shell"
+msgid "Search only in this folder and its subfolders."
+msgstr "Hledat jen v této složce a jejích podsložkách."
+
+#: src/app/main.cpp:36
+#, kde-format
+msgctxt "@info:shell"
+msgid "Start without a window, only to answer searches from other programs."
+msgstr "Spustit bez okna, jen pro odpovídání na hledání z jiných programů."
+
+#: src/app/main.cpp:39
+#, kde-format
+msgctxt "@info:shell"
+msgid "Text to search for right after start."
+msgstr "Text, který se má vyhledat hned po spuštění."
+
+#: src/app/mainwindow.cpp:77
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Type part of a file or folder name…"
+msgstr "Napište část názvu souboru nebo složky…"
+
+#: src/app/mainwindow.cpp:94
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Search everywhere again, not only in this folder."
+msgstr "Znovu hledat všude, nejen v této složce."
+
+#: src/app/mainwindow.cpp:132
+#, kde-format
+msgctxt "@info:status"
+msgid "Loading index…"
+msgstr "Načítám index…"
+
+#: src/app/mainwindow.cpp:174 src/app/mainwindow.cpp:189
+#: src/app/mainwindow.cpp:195
+#, kde-format
+msgctxt "@info:status"
+msgid "In the index — files: %1, folders: %2"
+msgstr "V indexu – soubory: %1, složky: %2"
+
+#: src/app/mainwindow.cpp:179
+#, kde-format
+msgctxt "@info:status"
+msgid "Updating the index…"
+msgstr "Aktualizuji index…"
+
+#: src/app/mainwindow.cpp:183
+#, kde-format
+msgctxt "@info:status"
+msgid "Updating the index: %1"
+msgstr "Aktualizuji index: %1"
+
+#: src/app/mainwindow.cpp:259
+#, kde-format
+msgctxt "@info folder path"
+msgid "Searching only in %1"
+msgstr "Hledá se jen ve složce %1"
+
+#: src/app/mainwindow.cpp:273
+#, kde-format
+msgctxt "@action"
+msgid "&Update Index"
+msgstr "&Aktualizovat index"
+
+#: src/app/mainwindow.cpp:275
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Walk through all indexed folders again and refresh the index."
+msgstr "Znovu projde všechny indexované složky a obnoví index."
+
+#: src/app/mainwindow.cpp:289
+#, kde-format
+msgctxt "@action"
+msgid "Match &Case"
+msgstr "Rozlišovat &velikost písmen"
+
+#: src/app/mainwindow.cpp:290
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Distinguish between capital and small letters while searching."
+msgstr "Při hledání se budou rozlišovat velká a malá písmena."
+
+#: src/app/mainwindow.cpp:293
+#, kde-format
+msgctxt "@action"
+msgid "&Regular Expression"
+msgstr "&Regulární výraz"
+
+#: src/app/mainwindow.cpp:294
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Treat the search text as a regular expression."
+msgstr "Hledaný text se použije jako regulární výraz."
+
+#: src/app/mainwindow.cpp:297
+#, kde-format
+msgctxt "@action"
+msgid "Search in &Path"
+msgstr "Hledat i v &cestě"
+
+#: src/app/mainwindow.cpp:298
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Match the search text against the whole path, not just the name."
+msgstr "Hledaný text se porovná s celou cestou, nejen s názvem."
+
+#: src/app/mainwindow.cpp:316
+#, kde-format
+msgctxt "@action"
+msgid "Open &With…"
+msgstr "Otevřít &pomocí…"
+
+#: src/app/mainwindow.cpp:324
+#, kde-format
+msgctxt "@action"
+msgid "Copy &Location"
+msgstr "Kopírovat &cestu"
+
+#: src/app/mainwindow.cpp:356
+#, kde-format
+msgctxt "@info:status"
+msgid "Nothing found."
+msgstr "Nic nebylo nalezeno."
+
+#: src/app/mainwindow.cpp:358
+#, kde-format
+msgctxt "@info:status files, folders, milliseconds"
+msgid "Found — files: %1, folders: %2 (%3 ms)"
+msgstr "Nalezeno – soubory: %1, složky: %2 (%3 ms)"
+
+#: src/app/resultsmodel.cpp:149
+#, kde-format
+msgctxt "@title:column"
+msgid "Folder"
+msgstr "Složka"
+
+#: src/app/resultsmodel.cpp:153
+#, kde-format
+msgctxt "@title:column"
+msgid "Modified"
+msgstr "Změněno"
+
+#: src/kio/kdeisitworker.cpp:95
+#, kde-format
+msgctxt "@info"
+msgid ""
+"KdeIsIt could not be reached. Start KdeIsIt and try again.\n"
+"%1"
+msgstr ""
+"KdeIsIt se nepodařilo kontaktovat. Spusťte KdeIsIt a zkuste to znovu.\n"
+"%1"
+
+#: src/kio/kdeisitworker.cpp:103
+#, kde-format
+msgctxt "@info"
+msgid "KdeIsIt returned an invalid answer."
+msgstr "KdeIsIt vrátil neplatnou odpověď."
+
+#: src/kio/kdeisitworker.cpp:125
+#, kde-format
+msgctxt "@title search results"
+msgid "Search: %1"
+msgstr "Hledání: %1"
+
+#: src/kio/kdeisitworker.cpp:126
+#, kde-format
+msgctxt "@title search results, query and folder"
+msgid "Search: %1 in %2"
+msgstr "Hledání: %1 v %2"
+
+msgctxt "@title:menu"
+msgid "&Search"
+msgstr "&Hledání"
+
+msgctxt "@title:menu"
+msgid "Main Toolbar"
+msgstr "Hlavní panel nástrojů"

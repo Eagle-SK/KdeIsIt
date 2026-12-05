@@ -1,0 +1,5 @@
+# engine_api.c — C medzivrstva (hlavičky enginu sú C, C++ ich nevidí)
+add_library(kdeisit_core STATIC database.cpp database.h engine_api.c engine_api.h)
+set_target_properties(kdeisit_core PROPERTIES AUTOMOC ON POSITION_INDEPENDENT_CODE ON C_STANDARD 11 C_EXTENSIONS ON)
+target_include_directories(kdeisit_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(kdeisit_core PUBLIC Qt6::Core PRIVATE kdeisit_engine)

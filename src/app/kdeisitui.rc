@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gui SYSTEM "kpartgui.dtd">
+<gui name="kdeisit" version="2">
+  <MenuBar>
+    <Menu name="file">
+      <Action name="file_open_selected"/>
+      <Action name="file_open_with"/>
+      <Action name="file_open_folder"/>
+      <Separator/>
+      <Action name="file_properties"/>
+      <Separator/>
+      <Action name="rescan"/>
+    </Menu>
+    <Menu name="edit">
+      <Action name="file_copy"/>
+      <Action name="file_copy_path"/>
+      <Separator/>
+      <Action name="file_trash"/>
+    </Menu>
+    <Menu name="search">
+      <text context="@title:menu">&amp;Search</text>
+      <Action name="match_case"/>
+      <Action name="regex"/>
+      <Action name="search_in_path"/>
+    </Menu>
+  </MenuBar>
+  <!-- bez panela nástrojov: pole hľadania je hlavný ovládací prvok -->
+  <ToolBar name="mainToolBar" hidden="true" noMerge="1">
+    <text context="@title:menu">Main Toolbar</text>
+  </ToolBar>
+</gui>

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=sk.martinsky.kdeisit
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/kdeisit --background

@@ -1,0 +1,221 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kdeisit package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: kdeisit\n"
+"Report-Msgid-Bugs-To: martinsky@speedex.sk\n"
+"POT-Creation-Date: 2026-12-05 12:03+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/app/main.cpp:18
+#, kde-format
+msgctxt "@title"
+msgid "KdeIsIt"
+msgstr ""
+
+#: src/app/main.cpp:20
+#, kde-format
+msgctxt "@info"
+msgid "Lightning-fast file search by name"
+msgstr ""
+
+#: src/app/main.cpp:22
+#, kde-format
+msgctxt "@info:credit"
+msgid "© 2026 Jozef Martinský"
+msgstr ""
+
+#: src/app/main.cpp:25
+#, kde-format
+msgctxt "@info:credit"
+msgid "Author of FSearch, which the search engine was forked from"
+msgstr ""
+
+#: src/app/main.cpp:35
+#, kde-format
+msgctxt "@info:shell"
+msgid "Search only in this folder and its subfolders."
+msgstr ""
+
+#: src/app/main.cpp:36
+#, kde-format
+msgctxt "@info:shell"
+msgid "Start without a window, only to answer searches from other programs."
+msgstr ""
+
+#: src/app/main.cpp:39
+#, kde-format
+msgctxt "@info:shell"
+msgid "Text to search for right after start."
+msgstr ""
+
+#: src/app/mainwindow.cpp:77
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Type part of a file or folder name…"
+msgstr ""
+
+#: src/app/mainwindow.cpp:94
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Search everywhere again, not only in this folder."
+msgstr ""
+
+#: src/app/mainwindow.cpp:132
+#, kde-format
+msgctxt "@info:status"
+msgid "Loading index…"
+msgstr ""
+
+#: src/app/mainwindow.cpp:174 src/app/mainwindow.cpp:189
+#: src/app/mainwindow.cpp:195
+#, kde-format
+msgctxt "@info:status"
+msgid "In the index — files: %1, folders: %2"
+msgstr ""
+
+#: src/app/mainwindow.cpp:179
+#, kde-format
+msgctxt "@info:status"
+msgid "Updating the index…"
+msgstr ""
+
+#: src/app/mainwindow.cpp:183
+#, kde-format
+msgctxt "@info:status"
+msgid "Updating the index: %1"
+msgstr ""
+
+#: src/app/mainwindow.cpp:259
+#, kde-format
+msgctxt "@info folder path"
+msgid "Searching only in %1"
+msgstr ""
+
+#: src/app/mainwindow.cpp:273
+#, kde-format
+msgctxt "@action"
+msgid "&Update Index"
+msgstr ""
+
+#: src/app/mainwindow.cpp:275
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Walk through all indexed folders again and refresh the index."
+msgstr ""
+
+#: src/app/mainwindow.cpp:289
+#, kde-format
+msgctxt "@action"
+msgid "Match &Case"
+msgstr ""
+
+#: src/app/mainwindow.cpp:290
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Distinguish between capital and small letters while searching."
+msgstr ""
+
+#: src/app/mainwindow.cpp:293
+#, kde-format
+msgctxt "@action"
+msgid "&Regular Expression"
+msgstr ""
+
+#: src/app/mainwindow.cpp:294
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Treat the search text as a regular expression."
+msgstr ""
+
+#: src/app/mainwindow.cpp:297
+#, kde-format
+msgctxt "@action"
+msgid "Search in &Path"
+msgstr ""
+
+#: src/app/mainwindow.cpp:298
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Match the search text against the whole path, not just the name."
+msgstr ""
+
+#: src/app/mainwindow.cpp:316
+#, kde-format
+msgctxt "@action"
+msgid "Open &With…"
+msgstr ""
+
+#: src/app/mainwindow.cpp:324
+#, kde-format
+msgctxt "@action"
+msgid "Copy &Location"
+msgstr ""
+
+#: src/app/mainwindow.cpp:356
+#, kde-format
+msgctxt "@info:status"
+msgid "Nothing found."
+msgstr ""
+
+#: src/app/mainwindow.cpp:358
+#, kde-format
+msgctxt "@info:status files, folders, milliseconds"
+msgid "Found — files: %1, folders: %2 (%3 ms)"
+msgstr ""
+
+#: src/app/resultsmodel.cpp:149
+#, kde-format
+msgctxt "@title:column"
+msgid "Folder"
+msgstr ""
+
+#: src/app/resultsmodel.cpp:153
+#, kde-format
+msgctxt "@title:column"
+msgid "Modified"
+msgstr ""
+
+#: src/kio/kdeisitworker.cpp:95
+#, kde-format
+msgctxt "@info"
+msgid ""
+"KdeIsIt could not be reached. Start KdeIsIt and try again.\n"
+"%1"
+msgstr ""
+
+#: src/kio/kdeisitworker.cpp:103
+#, kde-format
+msgctxt "@info"
+msgid "KdeIsIt returned an invalid answer."
+msgstr ""
+
+#: src/kio/kdeisitworker.cpp:125
+#, kde-format
+msgctxt "@title search results"
+msgid "Search: %1"
+msgstr ""
+
+#: src/kio/kdeisitworker.cpp:126
+#, kde-format
+msgctxt "@title search results, query and folder"
+msgid "Search: %1 in %2"
+msgstr ""
+
+msgctxt "@title:menu"
+msgid "&Search"
+msgstr ""
+
+msgctxt "@title:menu"
+msgid "Main Toolbar"
+msgstr ""

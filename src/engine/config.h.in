@@ -1,0 +1,4 @@
+#pragma once
+#cmakedefine HAVE_MALLOC_TRIM
+#cmakedefine HAVE_FANOTIFY
+#cmakedefine HAVE_INOTIFY
