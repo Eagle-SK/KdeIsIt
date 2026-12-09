@@ -6,7 +6,10 @@ in the spirit of [Everything](https://www.voidtools.com/) on Windows, but native
 
 ![KdeIsIt searching for “invoice”](docs/screenshots/search.png)
 
-*[Slovenská verzia nižšie](#po-slovensky)*
+**[Download](https://github.com/Eagle-SK/KdeIsIt/releases/latest)** — `.deb` packages for
+Ubuntu / Kubuntu **26.04 and newer** and for **Debian 13**. KdeIsIt needs KDE Frameworks 6,
+so it cannot be installed on Ubuntu 24.04, Linux Mint 22 or Debian 12 —
+[which file and how to install](#installation) · *[Slovenská verzia nižšie](#po-slovensky)*
 
 ## Why “KdeIsIt”?
 
@@ -35,8 +38,10 @@ like part of the KDE desktop.
   `infolder:"/home/you/Pictures"`.
 - **Sort by name, folder, size or date** — sorting is done by the engine, so it stays
   instant even with a million results.
-- **Remote disks are left alone** — network mounts (sshfs, SMB, autofs) are not crossed
-  by default and are never woken up.
+- **Network drives too, without crawling them** — for sshfs drives a small
+  `kdeisit-server` on the server keeps the index and KdeIsIt downloads it (rsync over SSH,
+  same login as sshfs); other network drives (SMB, NFS) can be indexed periodically while
+  they are mounted. Network mounts are never crawled over the network, watched or woken up.
 - **Translations** — English, Slovak, Czech, German, Polish, Hungarian and Ukrainian;
   common texts come from KDE's own translations in 90+ languages.
 
@@ -44,19 +49,39 @@ like part of the KDE desktop.
 
 ## Installation
 
-### Ubuntu / Kubuntu (26.04 and newer)
+KdeIsIt needs Qt 6.5 or newer and KDE Frameworks 6 — the libraries of Plasma 6.
 
-Download the `.deb` package from the [latest release](https://github.com/Eagle-SK/KdeIsIt/releases/latest)
-and install it:
+A `.deb` package only installs on the release it was built for (and newer ones of the same
+family), so the release is part of the file name. Pick yours in the
+[latest release](https://github.com/Eagle-SK/KdeIsIt/releases/latest):
+
+| Your system | File |
+| --- | --- |
+| Ubuntu / Kubuntu 26.04 and newer, and systems based on them | `kdeisit_<version>_ubuntu26.04_amd64.deb` |
+| Debian 13 (trixie), LMDE 7 | `kdeisit_<version>_debian13_amd64.deb` |
+
+Install it with `apt`, which also downloads the libraries it needs:
 
 ```sh
-sudo apt install ./kdeisit_*_amd64.deb
+sudo apt install ./kdeisit_*_ubuntu26.04_amd64.deb     # or ./kdeisit_*_debian13_amd64.deb
 ```
+
+`dpkg -i` does not download dependencies and stops with a dependency error; if that
+happened, `sudo apt -f install` finishes the installation. The `kdeisit-server_…` files in
+the release are something else — an optional part for [network drives](#network-drives).
 
 Then start **KdeIsIt** from the application menu. Tip: in *System Settings → Keyboard →
 Shortcuts* add KdeIsIt and give it a global shortcut such as <kbd>Meta</kbd>+<kbd>F</kbd>.
 
-### Building from source
+### Ubuntu / Kubuntu 24.04 and older, Linux Mint 22, Debian 12
+
+KdeIsIt cannot be installed there: these releases have no KDE Frameworks 6 (and only
+Qt 6.4), so `apt` reports unmet dependencies and building from source is not possible
+either.
+
+### Other distributions, building from source
+
+Any distribution with Plasma 6 (Qt 6.5+, KDE Frameworks 6) can build KdeIsIt from source.
 
 Requirements: CMake, Extra CMake Modules, Qt 6, KDE Frameworks 6 (CoreAddons, Config,
 I18n, XmlGui, DBusAddons, KIO, WidgetsAddons), GLib/GIO, Pango, PCRE2 and ICU.
@@ -86,6 +111,39 @@ it is started in the background automatically.
 
 Settings live in `~/.config/kdeisitrc` (group `[Index]`: `Includes`, `ExcludePatterns`,
 `ExcludeHidden`, `OneFileSystem`, `Monitor`); a settings window is planned.
+
+### Network drives
+
+KdeIsIt never walks a network drive over the network. Instead:
+
+- **sshfs drives** (found automatically in `/etc/fstab` and among mounted drives): install
+  `kdeisit-server` on the server. It indexes the folders locally, follows changes live
+  and saves the index. Every 5 minutes KdeIsIt downloads the changes with `rsync` over SSH,
+  using the user, port and key options of the sshfs mount, and shows the files under the
+  local mount point — even when the drive is not mounted. Only the SSH port is used, so
+  no firewall change is needed; the sshfs login must work with a key, without a password.
+
+  On the server (Ubuntu 24.04 or 26.04 — the `kdeisit-server_*.deb` from
+  [Releases](https://github.com/Eagle-SK/KdeIsIt/releases), no Qt or KDE needed):
+
+  ```sh
+  sudo apt install ./kdeisit-server_*_amd64.deb
+  sudoedit /etc/kdeisit/server.conf        # section [user] with Folders=…
+  sudo systemctl enable --now kdeisit-server@user
+  ```
+
+  `user` is the account computers log in with over sshfs. The service runs as that user,
+  so the index lists only the file names that user can see; it is stored in
+  `/var/lib/kdeisit/user/index.db`, readable only by that user. People with different
+  rights on one server get one service each. The folders must be the ones the computers
+  mount. Building only the server from source: `cmake -B build -DKDEISIT_SERVER_ONLY=ON`.
+- **Other network drives** (SMB, NFS…): list them in `~/.config/kdeisitrc`, group
+  `[Remote]`, `CrawlPaths=/path/one,/path/two`. They are indexed once an hour
+  (`CrawlInterval`, seconds), only while mounted.
+
+Other `[Remote]` keys: `Enabled` (default `true`), `Interval` (download interval, default
+300 s), `ServerIndex` (path of the index on the server, default `/var/lib/kdeisit/%u/index.db`,
+`%u` = sshfs user).
 
 ## Credits
 
@@ -124,13 +182,18 @@ odpovedá. Zároveň sa dá čítať po anglicky ako „KDE is it“.
 - v Dolphine pravý klik na priečinok → **Hľadať v tomto priečinku (KdeIsIt)**, alebo do
   adresného riadka `kdeisit:/faktúra` — výsledky sa zobrazia ako bežný priečinok, aj
   v oknách Otvoriť/Uložiť všetkých aplikácií KDE;
-- sieťové disky (sshfs, SMB) sa predvolene neprechádzajú ani neprebúdzajú;
+- aj sieťové disky bez prechádzania cez sieť: pri sshfs si index vytvorí malý
+  `kdeisit-server` priamo na serveri a KdeIsIt si ho sťahuje, ostatné sieťové disky (SMB)
+  sa môžu indexovať pravidelne, keď sú pripojené; nikdy sa neprebúdzajú;
 - slovenčina, čeština, angličtina, nemčina, poľština, maďarčina a ukrajinčina.
 
-**Inštalácia:** balík `.deb` pre Ubuntu/Kubuntu 26.04 a novšie je v časti
-[Releases](https://github.com/Eagle-SK/KdeIsIt/releases/latest)
-(`sudo apt install ./kdeisit_*_amd64.deb`). Zostavenie zo zdrojových kódov je opísané
-vyššie v časti *Building from source*.
+**Inštalácia:** v časti [Releases](https://github.com/Eagle-SK/KdeIsIt/releases/latest)
+je balík `kdeisit_<verzia>_ubuntu26.04_amd64.deb` pre Ubuntu/Kubuntu 26.04 a novšie
+a `kdeisit_<verzia>_debian13_amd64.deb` pre Debian 13 a LMDE 7. Inštaluje sa cez
+`sudo apt install ./kdeisit_*_ubuntu26.04_amd64.deb` (apt si sám stiahne potrebné knižnice,
+`dpkg -i` nie). Na Ubuntu 24.04, Linux Mint 22 a Debian 12 sa nainštalovať nedá, chýba tam
+KDE Frameworks 6. Zostavenie zo zdrojových kódov je opísané vyššie v časti
+*Other distributions, building from source*.
 
 Vyhľadávací engine vychádza z jadra programu FSearch (Christian Boxdörfer), za čo
 autorovi ďakujeme. Licencia GPL-2.0-or-later.

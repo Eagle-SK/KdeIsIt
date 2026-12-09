@@ -1033,8 +1033,8 @@ fsearch_database_index_store_remove_paths_locked(FsearchDatabaseIndexStore *stor
                     content_changed = true;
                 }
 
-                // Handle the offline edge case
-                if (root_removed && rescan_manager) {
+                // Handle the offline edge case (nie pri importovanom zdroji: testovanie cesty by prebúdzalo automount)
+                if (root_removed && rescan_manager && !fsearch_database_include_get_imported(include)) {
                     fsearch_database_rescan_manager_notify_index_offline(rescan_manager,
                                                                          fsearch_database_index_get_path(index));
                 }

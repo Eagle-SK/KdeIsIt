@@ -3,6 +3,7 @@ add_executable(kdeisit
     mainwindow.cpp mainwindow.h
     resultsmodel.cpp resultsmodel.h
     searchservice.cpp searchservice.h
+    remotesources.cpp remotesources.h
     kdeisit.qrc
 )
 set_target_properties(kdeisit PROPERTIES AUTOMOC ON AUTORCC ON)

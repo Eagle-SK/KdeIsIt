@@ -126,7 +126,7 @@ kis_db_new(const KisOptions *o, const KisCallbacks *callbacks, void *user) {
 
     /* Bez zadaných priečinkov sa nastavenie preberie z uloženého indexu —
      * jadro index s iným nastavením nenačíta (a pri ukončení by ho prepísalo prázdnym). */
-    if (o->num_includes == 0) {
+    if (o->num_includes == 0 && o->num_imports == 0) {
         FsearchDatabaseIndexPropertyFlags flags = 0;
         if (!fsearch_database_file_load_config(o->database_file, &self->includes, &self->excludes, &flags)) {
             self->includes = NULL;
@@ -145,6 +145,12 @@ kis_db_new(const KisOptions *o, const KisCallbacks *callbacks, void *user) {
                                                                                      0);    /* rescan_after */
             fsearch_database_include_manager_add(self->includes, include);
         }
+        for (int i = 0; i < o->num_imports; i++) {
+            const KisImport *imp = &o->imports[i];
+            g_autoptr(FsearchDatabaseInclude) include =
+                fsearch_database_include_new_imported(imp->path, imp->source_file, imp->source_root, TRUE, 0);
+            fsearch_database_include_manager_add(self->includes, include);
+        }
 
         self->excludes = fsearch_database_exclude_manager_new_with_defaults();
         fsearch_database_exclude_manager_set_exclude_hidden(self->excludes, o->exclude_hidden);
@@ -153,6 +159,14 @@ kis_db_new(const KisOptions *o, const KisCallbacks *callbacks, void *user) {
                                                                                      TRUE,
                                                                                      FSEARCH_DATABASE_EXCLUDE_TYPE_WILDCARD,
                                                                                      FSEARCH_DATABASE_EXCLUDE_MATCH_SCOPE_BASENAME,
+                                                                                     FSEARCH_DATABASE_EXCLUDE_TARGET_BOTH);
+            fsearch_database_exclude_manager_add(self->excludes, exclude);
+        }
+        for (int i = 0; i < o->num_exclude_paths; i++) {
+            g_autoptr(FsearchDatabaseExclude) exclude = fsearch_database_exclude_new(o->exclude_paths[i],
+                                                                                     TRUE,
+                                                                                     FSEARCH_DATABASE_EXCLUDE_TYPE_WILDCARD,
+                                                                                     FSEARCH_DATABASE_EXCLUDE_MATCH_SCOPE_FULL_PATH,
                                                                                      FSEARCH_DATABASE_EXCLUDE_TARGET_BOTH);
             fsearch_database_exclude_manager_add(self->excludes, exclude);
         }
@@ -214,6 +228,13 @@ kis_db_scan(KisDb *self) {
     g_autoptr(FsearchDatabaseWork) work =
         same_config ? fsearch_database_work_new_rescan()
                     : fsearch_database_work_new_scan(self->includes, self->excludes, DATABASE_INDEX_PROPERTY_FLAG_DEFAULT);
+    fsearch_database_queue_work(self->db, work);
+}
+
+void
+kis_db_rescan_index(KisDb *self, const char *path) {
+    g_return_if_fail(path);
+    g_autoptr(FsearchDatabaseWork) work = fsearch_database_work_new_rescan_index(path);
     fsearch_database_queue_work(self->db, work);
 }
 

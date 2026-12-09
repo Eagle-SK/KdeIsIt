@@ -22,5 +22,17 @@ fsearch_database_file_load_config(const char *file_path,
                                   FsearchDatabaseExcludeManager **exclude_manager_out,
                                   FsearchDatabaseIndexPropertyFlags *flags_out);
 
+// Načíta z cudzieho súboru indexu podstrom priečinka `source_root` a vloží ho do polí tak,
+// akoby bol naskenovaný v `target_path` (koreň dostane meno `target_path`). Index musí mať
+// rovnaké vlastnosti položiek (`flags`). Disk v `target_path` sa nečíta. Pri chybe sa
+// do polí nepridá nič.
+bool
+fsearch_database_file_load_subtree(const char *file_path,
+                                   const char *source_root,
+                                   const char *target_path,
+                                   FsearchDatabaseIndexPropertyFlags flags,
+                                   DynamicArray *folders_out,
+                                   DynamicArray *files_out);
+
 bool
 fsearch_database_file_save(FsearchDatabaseIndexStore *store, const char *file_path);

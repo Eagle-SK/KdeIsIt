@@ -14,6 +14,7 @@ class QLineEdit;
 class QTreeView;
 class ResultsModel;
 class SearchService;
+class RemoteSources;
 class QToolButton;
 class KSqueezedTextLabel;
 
@@ -63,6 +64,7 @@ private:
     QWidget *m_folderBar = nullptr;
     KSqueezedTextLabel *m_folderLabel = nullptr;
     SearchService *m_service = nullptr;
+    RemoteSources *m_remote = nullptr;
     QString m_folder;
 
     QAction *m_matchCase = nullptr;

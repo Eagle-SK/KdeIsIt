@@ -1,6 +1,7 @@
 #define G_LOG_DOMAIN "fsearch-database-index"
 
 #include "fsearch_database_index.h"
+#include "fsearch_database_file.h"
 
 #include "fsearch_array.h"
 #include "fsearch_database_chunked_array.h"
@@ -1131,7 +1132,22 @@ fsearch_database_index_scan(FsearchDatabaseIndex *self, GCancellable *cancellabl
 
     g_autoptr(GTimer) scan_timer = g_timer_new();
 
-    if (!db_scan_folder(fsearch_database_include_get_path(self->include),
+    if (fsearch_database_include_get_imported(self->include)) {
+        // Importovaný zdroj: obsah zo súboru indexu, disk v ceste sa nečíta (automount sa neprebudí).
+        // Chýbajúci alebo poškodený súbor = prázdny zdroj, nie „offline“ — to by spustilo
+        // pravidelné testovanie cesty, ktoré by automount prebúdzalo.
+        const char *source_file = fsearch_database_include_get_source_file(self->include);
+        scan_status_cb(fsearch_database_include_get_path(self->include), self);
+        if (!fsearch_database_file_load_subtree(source_file,
+                                                fsearch_database_include_get_source_root(self->include),
+                                                fsearch_database_include_get_path(self->include),
+                                                self->flags,
+                                                folders,
+                                                files)) {
+            g_debug("[index] import failed, source stays empty: %s", source_file);
+        }
+    }
+    else if (!db_scan_folder(fsearch_database_include_get_path(self->include),
                         NULL,
                         folders,
                         files,

@@ -1,0 +1,13 @@
+# kdeisit-server — index na serveri pre vzdialené disky (bez Qt a KDE, len engine)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SERVER_GLIB REQUIRED IMPORTED_TARGET glib-2.0)
+add_executable(kdeisit-server main.c)
+set_target_properties(kdeisit-server PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
+target_link_libraries(kdeisit-server PRIVATE kdeisit_api PkgConfig::SERVER_GLIB)
+install(TARGETS kdeisit-server ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+
+# služba a vzorový konfig len do serverového balíka (KDEISIT_SERVER_ONLY)
+if(KDEISIT_SERVER_ONLY)
+    install(FILES kdeisit-server@.service DESTINATION lib/systemd/system)
+    install(FILES server.conf DESTINATION /etc/kdeisit)
+endif()

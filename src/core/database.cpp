@@ -60,6 +60,16 @@ Database::Database(const DatabaseOptions &options, QObject *parent)
     for (const QByteArray &b : exc)
         excPtr.push_back(b.constData());
     const QByteArray file = options.databaseFile.toUtf8();
+    std::vector<QByteArray> impStrings;
+    std::vector<KisImport> imports;
+    impStrings.reserve(options.imports.size() * 3); // adresy reťazcov sa nesmú posunúť
+    for (const ImportedSource &src : options.imports) {
+        impStrings.push_back(src.path.toUtf8());
+        impStrings.push_back(src.sourceFile.toUtf8());
+        impStrings.push_back(src.sourceRoot.toUtf8());
+        const size_t n = impStrings.size();
+        imports.push_back({impStrings[n - 3].constData(), impStrings[n - 2].constData(), impStrings[n - 1].constData()});
+    }
 
     KisOptions o{};
     o.database_file = file.constData();
@@ -71,6 +81,8 @@ Database::Database(const DatabaseOptions &options, QObject *parent)
     o.one_file_system = options.oneFileSystem;
     o.monitor = options.monitor;
     o.scan_after_load = options.scanAfterLoad;
+    o.imports = imports.data();
+    o.num_imports = int(imports.size());
     m_db = kis_db_new(&o, &callbacks, this);
 }
 
@@ -82,6 +94,7 @@ Database::~Database()
 void Database::load() { kis_db_load(m_db); }
 void Database::scan() { kis_db_scan(m_db); }
 void Database::save() { kis_db_save(m_db); }
+void Database::rescanPath(const QString &path) { kis_db_rescan_index(m_db, path.toUtf8().constData()); }
 
 void Database::search(quint32 viewId, const QString &query, SearchFlags flags, SortBy sort, Qt::SortOrder order)
 {

@@ -1,0 +1,26 @@
+# KdeIsIt index for remote drives, one instance per user:
+#   sudo systemctl enable --now kdeisit-server@eagle
+# The instance name is the user the service runs as and the user that connects with sshfs.
+# Folders and excludes: section [eagle] in /etc/kdeisit/server.conf.
+# The index (/var/lib/kdeisit/eagle/index.db) is readable only by that user.
+[Unit]
+Description=KdeIsIt index for remote drives (%i)
+After=local-fs.target remote-fs.target
+
+[Service]
+User=%i
+StateDirectory=kdeisit/%i
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/kdeisit-server --config /etc/kdeisit/server.conf --db /var/lib/kdeisit/%i/index.db
+Nice=15
+# nízka priorita disku; „idle“ pri stále vyťaženom disku (databázy) nedostane takmer nič
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+Restart=on-failure
+RestartSec=30
+# uloženie veľkého indexu pri vyťaženom disku
+TimeoutStopSec=300
+
+[Install]
+WantedBy=multi-user.target

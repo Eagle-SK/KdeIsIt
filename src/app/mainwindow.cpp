@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "mainwindow.h"
 #include "resultsmodel.h"
+#include "remotesources.h"
 #include "searchservice.h"
 
 #include <KActionCollection>
@@ -63,7 +64,10 @@ DatabaseOptions optionsFromConfig()
 MainWindow::MainWindow(QWidget *parent)
     : KXmlGuiWindow(parent)
 {
-    const DatabaseOptions opts = optionsFromConfig();
+    // vzdialené disky (sshfs, SMB…) — obsah zo súborov indexu, disk sa neprechádza (PLAN §2)
+    m_remote = new RemoteSources(this);
+    DatabaseOptions opts = optionsFromConfig();
+    opts.imports = m_remote->imports();
     QDir().mkpath(QFileInfo(opts.databaseFile).absolutePath());
     m_db = new Database(opts, this);
     m_model = new ResultsModel(m_db, MainView, this);
@@ -227,6 +231,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     updateFileActions();
     m_db->load();
+    m_remote->start(m_db);
     m_search->setFocus();
 }
 

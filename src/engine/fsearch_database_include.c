@@ -8,6 +8,11 @@
 
 struct _FsearchDatabaseInclude {
     char *path;
+    // Importovaný zdroj (KdeIsIt): obsah sa nečíta z disku, ale z cudzieho súboru indexu
+    // (index zo servera alebo z pomalého disku). source_root = priečinok v tom indexe,
+    // ktorý sa zobrazí pod `path`. NULL = bežné prechádzanie disku.
+    char *source_file;
+    char *source_root;
     gboolean active;
     gboolean monitor;
     gboolean one_file_system;
@@ -54,6 +59,38 @@ fsearch_database_include_new(const char *path,
 }
 
 FsearchDatabaseInclude *
+fsearch_database_include_new_imported(const char *path,
+                                      const char *source_file,
+                                      const char *source_root,
+                                      gboolean active,
+                                      int64_t rescan_after) {
+    g_return_val_if_fail(source_file && source_root, NULL);
+    // nikdy sa nesleduje ani neprechádza: cesta môže byť automount (sshfs), ktorý sa nesmie prebudiť
+    FsearchDatabaseInclude *self = fsearch_database_include_new(path, active, TRUE, FALSE, TRUE, rescan_after);
+    self->source_file = g_strdup(source_file);
+    self->source_root = g_strdup(source_root);
+    return self;
+}
+
+const char *
+fsearch_database_include_get_source_file(FsearchDatabaseInclude *self) {
+    g_return_val_if_fail(self, NULL);
+    return self->source_file;
+}
+
+const char *
+fsearch_database_include_get_source_root(FsearchDatabaseInclude *self) {
+    g_return_val_if_fail(self, NULL);
+    return self->source_root;
+}
+
+gboolean
+fsearch_database_include_get_imported(FsearchDatabaseInclude *self) {
+    g_return_val_if_fail(self, FALSE);
+    return self->source_file != NULL;
+}
+
+FsearchDatabaseInclude *
 fsearch_database_include_ref(FsearchDatabaseInclude *self) {
     g_return_val_if_fail(self != NULL, NULL);
     g_return_val_if_fail(g_atomic_int_get(&self->ref_count) > 0, NULL);
@@ -70,6 +107,8 @@ fsearch_database_include_unref(FsearchDatabaseInclude *self) {
 
     if (g_atomic_int_dec_and_test(&self->ref_count)) {
         g_clear_pointer(&self->path, g_free);
+        g_clear_pointer(&self->source_file, g_free);
+        g_clear_pointer(&self->source_root, g_free);
         g_free(self);
     }
 }
@@ -96,7 +135,8 @@ fsearch_database_include_equal(FsearchDatabaseInclude *i1, FsearchDatabaseInclud
 
     if (i1->active != i2->active || i1->monitor != i2->monitor || i1->one_file_system != i2->one_file_system
         || i1->rescan_after != i2->rescan_after || i1->scan_after_launch != i2->scan_after_launch
-        || g_strcmp0(i1->path, i2->path) != 0) {
+        || g_strcmp0(i1->path, i2->path) != 0 || g_strcmp0(i1->source_file, i2->source_file) != 0
+        || g_strcmp0(i1->source_root, i2->source_root) != 0) {
         return FALSE;
     }
     return TRUE;
@@ -113,12 +153,15 @@ fsearch_database_include_compare(gconstpointer i1, gconstpointer i2) {
 FsearchDatabaseInclude *
 fsearch_database_include_copy(FsearchDatabaseInclude *self) {
     g_return_val_if_fail(self, NULL);
-    return fsearch_database_include_new(self->path,
-                                        self->active,
-                                        self->one_file_system,
-                                        self->monitor,
-                                        self->scan_after_launch,
-                                        self->rescan_after);
+    FsearchDatabaseInclude *copy = fsearch_database_include_new(self->path,
+                                                                self->active,
+                                                                self->one_file_system,
+                                                                self->monitor,
+                                                                self->scan_after_launch,
+                                                                self->rescan_after);
+    copy->source_file = g_strdup(self->source_file);
+    copy->source_root = g_strdup(self->source_root);
+    return copy;
 }
 
 void

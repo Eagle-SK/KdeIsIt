@@ -6,6 +6,7 @@
 //   kdeisit-cli watch  [PRIEČINOK…]   index + sledovanie zmien naživo, vypisuje zmeny
 //   kdeisit-cli stress [PRIEČINOK…]   ako okno: načíta, obnoví na pozadí a hľadá každých 100 ms
 //                                      (meria, či hľadanie počas obnovy nečaká)
+//   --import 'miestna cesta|súbor indexu|priečinok v ňom'  pridá importovaný zdroj (vzdialený disk)
 
 #include "database.h"
 
@@ -74,7 +75,10 @@ int main(int argc, char *argv[])
     QCommandLineOption regexOpt({QStringLiteral("r"), QStringLiteral("regex")}, QStringLiteral("Dotaz je regulárny výraz."));
     QCommandLineOption sortOpt(QStringLiteral("sort"), QStringLiteral("Triedenie: name, path, size, modified."), QStringLiteral("podľa"), QStringLiteral("name"));
     QCommandLineOption descOpt(QStringLiteral("desc"), QStringLiteral("Zostupne."));
-    parser.addOptions({dbOpt, excludeOpt, hiddenOpt, crossOpt, limitOpt, repeatOpt, pathOpt, regexOpt, sortOpt, descOpt});
+    QCommandLineOption importOpt(QStringLiteral("import"),
+                                 QStringLiteral("Importovaný zdroj 'miestna cesta|súbor indexu|priečinok v ňom' (opakovateľné)."),
+                                 QStringLiteral("zdroj"));
+    parser.addOptions({dbOpt, excludeOpt, hiddenOpt, crossOpt, limitOpt, repeatOpt, pathOpt, regexOpt, sortOpt, descOpt, importOpt});
     parser.process(app);
 
     const QStringList args = parser.positionalArguments();
@@ -92,10 +96,18 @@ int main(int argc, char *argv[])
     const bool stress = command == QLatin1String("stress");
     opts.monitor = command == QLatin1String("watch") || stress;
     opts.scanAfterLoad = stress;
+    for (const QString &spec : parser.values(importOpt)) {
+        const QStringList parts = spec.split(QLatin1Char('|'));
+        if (parts.size() != 3) {
+            err << "Zlý --import: " << spec << Qt::endl;
+            return 1;
+        }
+        opts.imports.append({parts[0], parts[1], parts[2]});
+    }
     if (command != QLatin1String("search")) {
         for (const QString &p : rest)
             opts.includes << QDir(p).absolutePath();
-        if (opts.includes.isEmpty())
+        if (opts.includes.isEmpty() && opts.imports.isEmpty())
             opts.includes << QDir::homePath();
     }
     QDir().mkpath(QFileInfo(opts.databaseFile).absolutePath());

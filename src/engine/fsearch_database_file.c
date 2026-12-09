@@ -493,10 +493,26 @@ database_file_load_includes(FILE *fp, FsearchDatabaseIncludeManager *include_man
             return false;
         }
 
+        if (type > 1) {
+            g_debug("[db_load] unknown include type: %u", type);
+            return false;
+        }
+
         g_autofree char *path = database_file_read_string(fp, 4 * PATH_MAX, checksum);
         if (!path) {
             g_debug("[db_load] failed to read path of include");
             return false;
+        }
+
+        g_autofree char *source_file = NULL;
+        g_autofree char *source_root = NULL;
+        if (type == 1) {
+            source_file = database_file_read_string(fp, 4 * PATH_MAX, checksum);
+            source_root = source_file ? database_file_read_string(fp, 4 * PATH_MAX, checksum) : NULL;
+            if (!source_file || !source_root) {
+                g_debug("[db_load] failed to read source of imported include");
+                return false;
+            }
         }
 
         uint8_t one_file_system = 0;
@@ -558,12 +574,14 @@ database_file_load_includes(FILE *fp, FsearchDatabaseIncludeManager *include_man
             return false;
         }
 
-        g_autoptr(FsearchDatabaseInclude) include = fsearch_database_include_new(path,
-                                                                                 is_active,
-                                                                                 one_file_system,
-                                                                                 is_monitored,
-                                                                                 scan_after_launch,
-                                                                                 rescan_after);
+        g_autoptr(FsearchDatabaseInclude) include =
+            type == 1 ? fsearch_database_include_new_imported(path, source_file, source_root, is_active, rescan_after)
+                      : fsearch_database_include_new(path,
+                                                     is_active,
+                                                     one_file_system,
+                                                     is_monitored,
+                                                     scan_after_launch,
+                                                     rescan_after);
         fsearch_database_include_set_last_scan_time(include, last_scan_time);
         fsearch_database_include_set_last_scan_duration(include, last_scan_duration);
         fsearch_database_include_set_last_scanned_file_count(include, last_scanned_file_count);
@@ -832,12 +850,20 @@ database_file_save_includes(DatabaseFileWriteCursor *cursor, FsearchDatabaseInde
         }
         FsearchDatabaseInclude *include = g_ptr_array_index(includes, i);
 
-        const uint32_t type = 0;
+        // typ 0 = prechádzaný priečinok, 1 = importovaný zdroj (KdeIsIt) s dvoma reťazcami navyše
+        const uint32_t type = fsearch_database_include_get_imported(include) ? 1 : 0;
         cursor_write(cursor, &type, sizeof(type));
 
         const char *path = fsearch_database_include_get_path(include);
         const uint32_t path_len = strlen(path);
         cursor_write_string(cursor, path, path_len);
+
+        if (type == 1) {
+            const char *source_file = fsearch_database_include_get_source_file(include);
+            cursor_write_string(cursor, source_file, strlen(source_file));
+            const char *source_root = fsearch_database_include_get_source_root(include);
+            cursor_write_string(cursor, source_root, strlen(source_root));
+        }
 
         const uint8_t one_file_system = fsearch_database_include_get_one_file_system(include);
         cursor_write(cursor, &one_file_system, sizeof(one_file_system));
@@ -1213,6 +1239,131 @@ load_fail:
     return false;
 }
 
+// Načíta hlavičku, nastavenie a všetky priečinky a súbory (s nadradenými priečinkami).
+// Pri chybe vráti false a polia uvoľní. config_* (nepovinné) = index sa načíta len pri zhode.
+static bool
+database_file_load_entries(FILE *fp,
+                           void (*status_cb)(const char *),
+                           FsearchDatabaseIncludeManager *config_include_manager,
+                           FsearchDatabaseExcludeManager *config_exclude_manager,
+                           FsearchDatabaseIncludeManager *include_manager,
+                           FsearchDatabaseExcludeManager *exclude_manager,
+                           uint64_t *index_flags_out,
+                           DynamicArray **folders_out,
+                           DynamicArray **files_out) {
+    g_autoptr(DynamicArray) folders = NULL;
+    g_autoptr(DynamicArray) files = NULL;
+    g_autoptr(GChecksum) checksum = g_checksum_new(G_CHECKSUM_MD5);
+
+    if (!database_file_load_header(fp, checksum)) {
+        return false;
+    }
+
+    uint64_t index_flags = 0;
+    if (!database_file_read_element(&index_flags, sizeof(index_flags), fp, checksum)) {
+        g_debug("[db_load] failed to read index flags");
+        return false;
+    }
+
+    uint64_t fast_sort_flags = 0;
+    if (!database_file_read_element(&fast_sort_flags, sizeof(fast_sort_flags), fp, checksum)) {
+        g_debug("[db_load] failed to read fast sort flags");
+        return false;
+    }
+
+    if (!database_file_load_includes(fp, include_manager, checksum)) {
+        g_debug("[db_load] failed to load includes");
+        return false;
+    }
+    if (config_include_manager && !fsearch_database_include_manager_equal(include_manager, config_include_manager)) {
+        g_debug("[db_load] includes don't match config. Abort loading.");
+        return false;
+    }
+    if (!database_file_load_excludes(fp, exclude_manager, checksum)) {
+        g_debug("[db_load] excludes not loaded");
+        return false;
+    }
+    if (config_exclude_manager && !fsearch_database_exclude_manager_equal(exclude_manager, config_exclude_manager)) {
+        g_debug("[db_load] excludes don't match config. Abort loading.");
+        return false;
+    }
+
+    uint32_t num_folders = 0;
+    if (!database_file_read_element(&num_folders, sizeof(num_folders), fp, checksum)) {
+        g_debug("[db_load] failed to read num_folders");
+        return false;
+    }
+
+    uint32_t num_files = 0;
+    if (!database_file_read_element(&num_files, sizeof(num_files), fp, checksum)) {
+        g_debug("[db_load] failed to read num_files");
+        return false;
+    }
+    g_debug("[db_load] load %d folders, %d files", num_folders, num_files);
+
+    uint64_t folder_block_size = 0;
+    if (!database_file_read_element(&folder_block_size, sizeof(folder_block_size), fp, checksum)) {
+        g_debug("[db_load] failed to read folder block size");
+        return false;
+    }
+
+    uint64_t file_block_size = 0;
+    if (!database_file_read_element(&file_block_size, sizeof(file_block_size), fp, checksum)) {
+        g_debug("[db_load] loading file block size: %" PRIu64, file_block_size);
+        return false;
+    }
+    g_debug("[db_load] folder size: %" PRIu64 ", file size: %" PRIu64, folder_block_size, file_block_size);
+
+    gsize checksum_computed_len = DATABASE_CHECKSUM_SIZE;
+    uint8_t checksum_computed[DATABASE_CHECKSUM_SIZE] = {};
+    g_checksum_get_digest(checksum, checksum_computed, &checksum_computed_len);
+
+    uint8_t checksum_stored[DATABASE_CHECKSUM_SIZE] = {};
+    if (!database_file_read_element(checksum_stored, sizeof(checksum_stored), fp, NULL)) {
+        g_debug("[db_load] loading checksum failed");
+        return false;
+    }
+
+    if (memcmp(checksum_stored, checksum_computed, DATABASE_CHECKSUM_SIZE) != 0) {
+        g_warning("[db_load] Database Metadata Corrupted! MD5 Checksum mismatch.");
+        return false;
+    }
+
+    // pre-allocate the folders array, so we can later map parent indices to the corresponding pointers
+    folders = darray_new_full(num_folders, (GDestroyNotify)db_entry_free_no_unparent);
+
+    if (status_cb) {
+        status_cb(_("Loading folders…"));
+    }
+    // load folders
+    if (!database_file_load_folders(fp, index_flags, folders, num_folders, folder_block_size)) {
+        g_debug("[db_load] failed to load folders");
+        return false;
+    }
+    for (uint32_t i = 0; i < num_folders; i++) {
+        FsearchDatabaseEntry *folder = darray_get_item(folders, i);
+        const uint32_t parent_idx = GPOINTER_TO_UINT(db_entry_get_parent(folder));
+        FsearchDatabaseEntry *parent = parent_idx == UINT32_MAX ? NULL : darray_get_item(folders, parent_idx);
+        db_entry_set_parent_no_update(folder, parent);
+        db_entry_increment_childcount(parent, DATABASE_ENTRY_TYPE_FOLDER);
+    }
+
+    if (status_cb) {
+        status_cb(_("Loading files…"));
+    }
+    // load files
+    files = darray_new_full(num_files, (GDestroyNotify)db_entry_free_no_unparent);
+    if (!database_file_load_files(fp, index_flags, folders, files, num_files, file_block_size)) {
+        g_debug("[db_load] failed to load files");
+        return false;
+    }
+
+    *index_flags_out = index_flags;
+    *folders_out = g_steal_pointer(&folders);
+    *files_out = g_steal_pointer(&files);
+    return true;
+}
+
 bool
 fsearch_database_file_load(const char *file_path,
                            void (*status_cb)(const char *),
@@ -1235,108 +1386,17 @@ fsearch_database_file_load(const char *file_path,
     DynamicArray *sorted_files[NUM_DATABASE_INDEX_PROPERTIES] = {NULL};
     g_autoptr(FsearchDatabaseIncludeManager) include_manager = fsearch_database_include_manager_new();
     g_autoptr(FsearchDatabaseExcludeManager) exclude_manager = fsearch_database_exclude_manager_new();
-    g_autoptr(GChecksum) checksum = g_checksum_new(G_CHECKSUM_MD5);
-
-    if (!database_file_load_header(fp, checksum)) {
-        goto load_fail;
-    }
-
     uint64_t index_flags = 0;
-    if (!database_file_read_element(&index_flags, sizeof(index_flags), fp, checksum)) {
-        g_debug("[db_load] failed to read index flags");
-        goto load_fail;
-    }
 
-    uint64_t fast_sort_flags = 0;
-    if (!database_file_read_element(&fast_sort_flags, sizeof(fast_sort_flags), fp, checksum)) {
-        g_debug("[db_load] failed to read fast sort flags");
-        goto load_fail;
-    }
-
-    if (!database_file_load_includes(fp, include_manager, checksum)) {
-        g_debug("[db_load] failed to load includes");
-        goto load_fail;
-    }
-    if (config_include_manager && !fsearch_database_include_manager_equal(include_manager, config_include_manager)) {
-        g_debug("[db_load] includes don't match config. Abort loading.");
-        goto load_fail;
-    }
-    if (!database_file_load_excludes(fp, exclude_manager, checksum)) {
-        g_debug("[db_load] excludes not loaded");
-        goto load_fail;
-    }
-    if (config_exclude_manager && !fsearch_database_exclude_manager_equal(exclude_manager, config_exclude_manager)) {
-        g_debug("[db_load] excludes don't match config. Abort loading.");
-        goto load_fail;
-    }
-
-    uint32_t num_folders = 0;
-    if (!database_file_read_element(&num_folders, sizeof(num_folders), fp, checksum)) {
-        g_debug("[db_load] failed to read num_folders");
-        goto load_fail;
-    }
-
-    uint32_t num_files = 0;
-    if (!database_file_read_element(&num_files, sizeof(num_files), fp, checksum)) {
-        g_debug("[db_load] failed to read num_files");
-        goto load_fail;
-    }
-    g_debug("[db_load] load %d folders, %d files", num_folders, num_files);
-
-    uint64_t folder_block_size = 0;
-    if (!database_file_read_element(&folder_block_size, sizeof(folder_block_size), fp, checksum)) {
-        g_debug("[db_load] failed to read folder block size");
-        goto load_fail;
-    }
-
-    uint64_t file_block_size = 0;
-    if (!database_file_read_element(&file_block_size, sizeof(file_block_size), fp, checksum)) {
-        g_debug("[db_load] loading file block size: %" PRIu64, file_block_size);
-        goto load_fail;
-    }
-    g_debug("[db_load] folder size: %" PRIu64 ", file size: %" PRIu64, folder_block_size, file_block_size);
-
-    gsize checksum_computed_len = DATABASE_CHECKSUM_SIZE;
-    uint8_t checksum_computed[DATABASE_CHECKSUM_SIZE] = {};
-    g_checksum_get_digest(checksum, checksum_computed, &checksum_computed_len);
-
-    uint8_t checksum_stored[DATABASE_CHECKSUM_SIZE] = {};
-    if (!database_file_read_element(checksum_stored, sizeof(checksum_stored), fp, NULL)) {
-        g_debug("[db_load] loading checksum failed");
-        goto load_fail;
-    }
-
-    if (memcmp(checksum_stored, checksum_computed, DATABASE_CHECKSUM_SIZE) != 0) {
-        g_warning("[db_load] Database Metadata Corrupted! MD5 Checksum mismatch.");
-        goto load_fail;
-    }
-
-    // pre-allocate the folders array, so we can later map parent indices to the corresponding pointers
-    folders = darray_new_full(num_folders, (GDestroyNotify)db_entry_free_no_unparent);
-
-    if (status_cb) {
-        status_cb(_("Loading folders…"));
-    }
-    // load folders
-    if (!database_file_load_folders(fp, index_flags, folders, num_folders, folder_block_size)) {
-        g_debug("[db_load] failed to load folders");
-        goto load_fail;
-    }
-    for (uint32_t i = 0; i < num_folders; i++) {
-        FsearchDatabaseEntry *folder = darray_get_item(folders, i);
-        const uint32_t parent_idx = GPOINTER_TO_UINT(db_entry_get_parent(folder));
-        FsearchDatabaseEntry *parent = parent_idx == UINT32_MAX ? NULL : darray_get_item(folders, parent_idx);
-        db_entry_set_parent_no_update(folder, parent);
-        db_entry_increment_childcount(parent, DATABASE_ENTRY_TYPE_FOLDER);
-    }
-
-    if (status_cb) {
-        status_cb(_("Loading files…"));
-    }
-    // load files
-    files = darray_new_full(num_files, (GDestroyNotify)db_entry_free_no_unparent);
-    if (!database_file_load_files(fp, index_flags, folders, files, num_files, file_block_size)) {
-        g_debug("[db_load] failed to load files");
+    if (!database_file_load_entries(fp,
+                                    status_cb,
+                                    config_include_manager,
+                                    config_exclude_manager,
+                                    include_manager,
+                                    exclude_manager,
+                                    &index_flags,
+                                    &folders,
+                                    &files)) {
         goto load_fail;
     }
 
@@ -1372,3 +1432,149 @@ load_fail:
     }
     return false;
 }
+// region Import (KdeIsIt)
+
+static char *
+normalized_path(const char *path) {
+    char *p = g_strdup(path);
+    size_t len = strlen(p);
+    while (len > 1 && p[len - 1] == G_DIR_SEPARATOR) {
+        p[--len] = '\0';
+    }
+    return p;
+}
+
+// TRUE, ak položka leží v podstrome `root` (alebo je ním). memo: položka → 1 áno / 2 nie.
+static gboolean
+entry_in_subtree(FsearchDatabaseEntry *entry, FsearchDatabaseEntry *root, GHashTable *memo) {
+    g_autoptr(GPtrArray) chain = g_ptr_array_new();
+    gboolean result = FALSE;
+    for (FsearchDatabaseEntry *e = entry; e; e = db_entry_get_parent(e)) {
+        if (e == root) {
+            result = TRUE;
+            break;
+        }
+        const guint known = GPOINTER_TO_UINT(g_hash_table_lookup(memo, e));
+        if (known) {
+            result = known == 1;
+            break;
+        }
+        g_ptr_array_add(chain, e);
+    }
+    for (guint i = 0; i < chain->len; i++) {
+        g_hash_table_insert(memo, g_ptr_array_index(chain, i), GUINT_TO_POINTER(result ? 1 : 2));
+    }
+    return result;
+}
+
+bool
+fsearch_database_file_load_subtree(const char *file_path,
+                                   const char *source_root,
+                                   const char *target_path,
+                                   FsearchDatabaseIndexPropertyFlags flags,
+                                   DynamicArray *folders_out,
+                                   DynamicArray *files_out) {
+    g_return_val_if_fail(file_path && source_root && target_path && folders_out && files_out, false);
+
+    g_autoptr(FILE) fp = file_open_locked(file_path, "rb");
+    if (!fp) {
+        return false;
+    }
+
+    g_autoptr(FsearchDatabaseIncludeManager) include_manager = fsearch_database_include_manager_new();
+    g_autoptr(FsearchDatabaseExcludeManager) exclude_manager = fsearch_database_exclude_manager_new();
+    g_autoptr(DynamicArray) folders = NULL;
+    g_autoptr(DynamicArray) files = NULL;
+    uint64_t index_flags = 0;
+    if (!database_file_load_entries(fp, NULL, NULL, NULL, include_manager, exclude_manager, &index_flags, &folders, &files)) {
+        g_warning("[db_import] %s: not a valid index file", file_path);
+        return false;
+    }
+    g_clear_pointer(&fp, fclose);
+
+    if (index_flags != flags) {
+        // položky by mali iné rozloženie údajov ako zvyšok indexu
+        g_warning("[db_import] %s: index properties differ (%" PRIu64 " vs %" PRIu64 ")", file_path, index_flags, (uint64_t)flags);
+        return false;
+    }
+
+    // koreň podstromu: priečinok s úplnou cestou source_root (meno koreňa indexu je celá cesta,
+    // ostatné majú len svoje meno — porovnať najprv meno, cesta sa skladá len pri zhode)
+    g_autofree char *wanted = normalized_path(source_root);
+    g_autofree char *wanted_base = g_path_get_basename(wanted);
+    FsearchDatabaseEntry *old_root = NULL;
+    const uint32_t num_folders = darray_get_num_items(folders);
+    for (uint32_t i = 0; i < num_folders && !old_root; i++) {
+        FsearchDatabaseEntry *folder = darray_get_item(folders, i);
+        const char *name = db_entry_get_name_raw(folder);
+        if (g_strcmp0(name, wanted_base) != 0 && g_strcmp0(name, wanted) != 0) {
+            continue;
+        }
+        g_autoptr(GString) full = db_entry_get_path_full(folder);
+        g_autofree char *full_norm = normalized_path(full->str);
+        if (g_strcmp0(full_norm, wanted) == 0) {
+            old_root = folder;
+        }
+    }
+    if (!old_root) {
+        g_warning("[db_import] %s: folder %s is not in the index", file_path, wanted);
+        return false;
+    }
+
+    // Nový koreň s menom = miestna cesta (meno položky sa nedá zmeniť na mieste)
+    g_autofree char *target = normalized_path(target_path);
+    FsearchDatabaseEntry *new_root =
+        db_entry_new_with_name_len(index_flags, target, strlen(target), NULL, DATABASE_ENTRY_TYPE_FOLDER);
+    db_entry_set_size(new_root, db_entry_get_size(old_root));
+    db_entry_set_mtime(new_root, db_entry_get_mtime(old_root));
+    darray_add_item(folders_out, new_root);
+
+    g_autoptr(GHashTable) memo = g_hash_table_new(g_direct_hash, g_direct_equal);
+    g_autoptr(GPtrArray) drop = g_ptr_array_new();
+
+    // najprv rozhodnúť o všetkých položkách, až potom meniť rodičov (memo sa opiera o pôvodný strom)
+    g_autoptr(DynamicArray) kept_folders = darray_new(num_folders);
+    for (uint32_t i = 0; i < num_folders; i++) {
+        FsearchDatabaseEntry *folder = darray_get_item(folders, i);
+        if (folder != old_root && entry_in_subtree(folder, old_root, memo)) {
+            darray_add_item(kept_folders, folder);
+        }
+        else {
+            g_ptr_array_add(drop, folder);
+        }
+    }
+    const uint32_t num_files = darray_get_num_items(files);
+    g_autoptr(DynamicArray) kept_files = darray_new(num_files);
+    for (uint32_t i = 0; i < num_files; i++) {
+        FsearchDatabaseEntry *file = darray_get_item(files, i);
+        if (entry_in_subtree(file, old_root, memo)) {
+            darray_add_item(kept_files, file);
+        }
+        else {
+            g_ptr_array_add(drop, file);
+        }
+    }
+
+    DynamicArray *kept[2] = {kept_folders, kept_files};
+    for (int k = 0; k < 2; k++) {
+        for (uint32_t i = 0; i < darray_get_num_items(kept[k]); i++) {
+            FsearchDatabaseEntry *entry = darray_get_item(kept[k], i);
+            if (db_entry_get_parent(entry) == old_root) {
+                db_entry_set_parent_no_update(entry, new_root);
+                db_entry_increment_childcount(new_root, db_entry_get_type(entry));
+            }
+        }
+    }
+    darray_add_array(folders_out, kept_folders);
+    darray_add_array(files_out, kept_files);
+
+    // zvyšok (aj starý koreň) uvoľniť; polia samotné už položky neuvoľnia
+    darray_set_free_func(folders, NULL);
+    darray_set_free_func(files, NULL);
+    for (guint i = 0; i < drop->len; i++) {
+        db_entry_free_no_unparent(g_ptr_array_index(drop, i));
+    }
+    return true;
+}
+
+// endregion

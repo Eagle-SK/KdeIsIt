@@ -30,6 +30,15 @@ struct Entry {
     }
 };
 
+// Zdroj, ktorého obsah sa načíta zo súboru indexu, nie z disku (index zo servera, pomalý
+// disk): priečinok sourceRoot v súbore sourceFile sa zobrazí pod miestnou cestou path.
+struct ImportedSource {
+    QString path;
+    QString sourceFile;
+    QString sourceRoot;
+    bool operator==(const ImportedSource &) const = default;
+};
+
 struct DatabaseOptions {
     QString databaseFile;          // kam sa ukladá index
     QStringList includes;          // indexované priečinky
@@ -38,6 +47,7 @@ struct DatabaseOptions {
     bool oneFileSystem = true;     // nevstupovať do iných pripojených diskov (sshfs, autofs)
     bool monitor = false;          // sledovať zmeny naživo (fanotify / inotify)
     bool scanAfterLoad = false;    // po načítaní indexu ho na pozadí obnoviť
+    QList<ImportedSource> imports; // zdroje zo súborov indexu (vzdialené disky)
 };
 
 enum class SearchFlag {
@@ -65,6 +75,8 @@ public:
     void scan();
     // Uloží index do súboru (asynchrónne). Pri zániku objektu sa ukladá aj samo.
     void save();
+    // Obnoví jeden zdroj podľa cesty (importovaný zdroj sa znova načíta zo svojho súboru).
+    void rescanPath(const QString &path);
     // Hľadanie v danom pohľade; výsledok zostáva v jadre, číta sa cez entryAt().
     void search(quint32 viewId, const QString &query, SearchFlags flags = SearchFlag::None,
                 SortBy sort = SortBy::Name, Qt::SortOrder order = Qt::AscendingOrder);

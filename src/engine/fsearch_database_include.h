@@ -22,6 +22,24 @@ fsearch_database_include_new(const char *path,
                              gboolean scan_after_load,
                              int64_t rescan_after);
 
+// Importovaný zdroj: obsah sa načíta zo súboru indexu `source_file` (priečinok `source_root`
+// v ňom sa zobrazí ako `path`). Nikdy sa nesleduje ani neprechádza disk.
+FsearchDatabaseInclude *
+fsearch_database_include_new_imported(const char *path,
+                                      const char *source_file,
+                                      const char *source_root,
+                                      gboolean active,
+                                      int64_t rescan_after);
+
+const char *
+fsearch_database_include_get_source_file(FsearchDatabaseInclude *self);
+
+const char *
+fsearch_database_include_get_source_root(FsearchDatabaseInclude *self);
+
+gboolean
+fsearch_database_include_get_imported(FsearchDatabaseInclude *self);
+
 FsearchDatabaseInclude *
 fsearch_database_include_ref(FsearchDatabaseInclude *self);
 
