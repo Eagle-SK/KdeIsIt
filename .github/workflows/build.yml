@@ -95,7 +95,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git flatpak flatpak-builder appstream
+            ca-certificates git flatpak flatpak-builder elfutils appstream
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - uses: actions/checkout@v4
