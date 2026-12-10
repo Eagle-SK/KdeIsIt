@@ -1,5 +1,5 @@
 # Zostaví KdeIsIt pri každej zmene; pri značke v* (napr. v0.1.0) vytvorí
-# release s balíkmi .deb. Balík sa dá nainštalovať len na vydaní, na ktorom vznikol,
+# release s balíkmi .deb a súborom .flatpak. Balík sa dá nainštalovať len na vydaní, na ktorom vznikol,
 # preto má vydanie v názve súboru (CMakeLists.txt, KDEISIT_DEB_SUFFIX) a poznámky
 # k vydaniu hovoria, ktorý súbor je pre koho.
 name: Build
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Validate AppStream metadata
-        run: appstreamcli validate --no-net --pedantic src/app/sk.martinsky.kdeisit.metainfo.xml || appstreamcli validate --no-net src/app/sk.martinsky.kdeisit.metainfo.xml
+        run: appstreamcli validate --no-net --pedantic src/app/sk.speedex.kdeisit.metainfo.xml || appstreamcli validate --no-net src/app/sk.speedex.kdeisit.metainfo.xml
 
       - name: Build
         run: |
@@ -83,20 +83,53 @@ jobs:
           name: kdeisit-server-deb-ubuntu${{ matrix.ubuntu }}
           path: build/*.deb
 
+  # Flatpak pre systémy bez KDE Frameworks 6 (Ubuntu 24.04, Linux Mint 22, Debian 12).
+  # Súbor .flatpak si runtime KDE stiahne z Flathubu sám (--runtime-repo).
+  flatpak:
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:26.04
+      options: --privileged
+    steps:
+      - name: Install flatpak-builder
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git flatpak flatpak-builder appstream
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: flatpak-builder --install-deps-from=flathub --force-clean --repo=repo build flatpak/sk.speedex.kdeisit.yml
+
+      - name: Bundle
+        run: |
+          version=$(sed -n 's/^project(KdeIsIt VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo kdeisit_${version}_x86_64.flatpak sk.speedex.kdeisit
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kdeisit-flatpak
+          path: '*.flatpak'
+
   # Jeden release zo všetkých balíkov naraz (úlohy vyššie si ho navzájom neprepisujú).
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [deb, server-deb]
+    needs: [deb, server-deb, flatpak]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
-          path: debs
+          path: packages
           merge-multiple: true
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: debs/*.deb
+          files: |
+            packages/*.deb
+            packages/*.flatpak
           generate_release_notes: true
           body: |
             ## Which file do I need?
@@ -105,6 +138,7 @@ jobs:
             | --- | --- |
             | `kdeisit_*_ubuntu26.04_amd64.deb` | **the application** — Ubuntu / Kubuntu 26.04 and newer, and systems based on them |
             | `kdeisit_*_debian13_amd64.deb` | **the application** — Debian 13 (trixie), LMDE 7 |
+            | `kdeisit_*_x86_64.flatpak` | **the application** — any other distribution with Flatpak, e.g. **Ubuntu 24.04, Linux Mint 22, Debian 12** (without the Dolphin integration, see below) |
             | `kdeisit-server_*_ubuntu24.04_amd64.deb`, `kdeisit-server_*_ubuntu26.04_amd64.deb` | optional, for a server whose folders you mount with sshfs — not needed on your computer |
 
             Install the application with `apt`, which also downloads the libraries it needs:
@@ -116,9 +150,16 @@ jobs:
             `dpkg -i` does not download dependencies and stops with a dependency error; if that
             happened, `sudo apt -f install` finishes the installation.
 
-            **Ubuntu / Kubuntu 24.04 and older, Linux Mint 22 and Debian 12 cannot run KdeIsIt:**
-            it needs KDE Frameworks 6 and Qt 6.5 or newer, which those releases do not have, so
-            `apt` reports unmet dependencies. A package only installs on the release named in
-            its file name (and newer ones of the same family). On other distributions with
-            Plasma 6, build from source — see the
-            [README](https://github.com/${{ github.repository }}#other-distributions-building-from-source).
+            A `.deb` only installs on the release named in its file name (and newer ones of the
+            same family): **Ubuntu / Kubuntu 24.04, Linux Mint 22 and Debian 12** lack KDE
+            Frameworks 6, so `apt` reports unmet dependencies there — use the Flatpak instead:
+
+            ```sh
+            flatpak install --user ./kdeisit_*_x86_64.flatpak
+            ```
+
+            It downloads the KDE runtime from Flathub on first install (Linux Mint has Flatpak and
+            Flathub ready; elsewhere see [flathub.org/setup](https://flathub.org/setup)). The Flatpak
+            searches your home folder and other disks the same way, but cannot add the Dolphin
+            integration (right-click menu, `kdeisit:/` address). See the
+            [README](https://github.com/${{ github.repository }}#installation) for details.

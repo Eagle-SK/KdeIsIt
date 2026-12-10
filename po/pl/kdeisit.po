@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdeisit\n"
 "Report-Msgid-Bugs-To: martinsky@speedex.sk\n"
-"POT-Creation-Date: 2026-12-05 12:03+0100\n"
+"POT-Creation-Date: 2026-12-10 09:08+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,163 +14,169 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2);\n"
 
-#: src/app/main.cpp:18
+#: src/app/main.cpp:19
 #, kde-format
 msgctxt "@title"
 msgid "KdeIsIt"
 msgstr "KdeIsIt"
 
-#: src/app/main.cpp:20
+#: src/app/main.cpp:21
 #, kde-format
 msgctxt "@info"
 msgid "Lightning-fast file search by name"
 msgstr "Błyskawiczne wyszukiwanie plików po nazwie"
 
-#: src/app/main.cpp:22
+#: src/app/main.cpp:23
 #, kde-format
 msgctxt "@info:credit"
 msgid "© 2026 Jozef Martinský"
 msgstr "© 2026 Jozef Martinský"
 
-#: src/app/main.cpp:25
+#: src/app/main.cpp:26
 #, kde-format
 msgctxt "@info:credit"
 msgid "Author of FSearch, which the search engine was forked from"
 msgstr "Autor programu FSearch, z którego wywodzi się silnik wyszukiwania"
 
-#: src/app/main.cpp:35
+#: src/app/main.cpp:36
 #, kde-format
 msgctxt "@info:shell"
 msgid "Search only in this folder and its subfolders."
 msgstr "Szukaj tylko w tym katalogu i jego podkatalogach."
 
-#: src/app/main.cpp:36
+#: src/app/main.cpp:37
 #, kde-format
 msgctxt "@info:shell"
 msgid "Start without a window, only to answer searches from other programs."
 msgstr ""
 "Uruchom bez okna, tylko aby odpowiadać na wyszukiwania z innych programów."
 
-#: src/app/main.cpp:39
+#: src/app/main.cpp:40
 #, kde-format
 msgctxt "@info:shell"
 msgid "Text to search for right after start."
 msgstr "Tekst do wyszukania zaraz po uruchomieniu."
 
-#: src/app/mainwindow.cpp:77
+#: src/app/mainwindow.cpp:84
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Type part of a file or folder name…"
 msgstr "Wpisz część nazwy pliku lub katalogu…"
 
-#: src/app/mainwindow.cpp:94
+#: src/app/mainwindow.cpp:101
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Search everywhere again, not only in this folder."
 msgstr "Szukaj ponownie wszędzie, nie tylko w tym katalogu."
 
-#: src/app/mainwindow.cpp:132
+#: src/app/mainwindow.cpp:139
 #, kde-format
 msgctxt "@info:status"
 msgid "Loading index…"
 msgstr "Wczytywanie indeksu…"
 
-#: src/app/mainwindow.cpp:174 src/app/mainwindow.cpp:189
-#: src/app/mainwindow.cpp:195
+#: src/app/mainwindow.cpp:184 src/app/mainwindow.cpp:199
+#: src/app/mainwindow.cpp:205
 #, kde-format
 msgctxt "@info:status"
 msgid "In the index — files: %1, folders: %2"
 msgstr "W indeksie – pliki: %1, katalogi: %2"
 
-#: src/app/mainwindow.cpp:179
+#: src/app/mainwindow.cpp:189
 #, kde-format
 msgctxt "@info:status"
 msgid "Updating the index…"
 msgstr "Aktualizowanie indeksu…"
 
-#: src/app/mainwindow.cpp:183
+#: src/app/mainwindow.cpp:193
 #, kde-format
 msgctxt "@info:status"
 msgid "Updating the index: %1"
 msgstr "Aktualizowanie indeksu: %1"
 
-#: src/app/mainwindow.cpp:259
+#: src/app/mainwindow.cpp:270
 #, kde-format
 msgctxt "@info folder path"
 msgid "Searching only in %1"
 msgstr "Wyszukiwanie tylko w %1"
 
-#: src/app/mainwindow.cpp:273
+#: src/app/mainwindow.cpp:284
 #, kde-format
 msgctxt "@action"
 msgid "&Update Index"
 msgstr "&Aktualizuj indeks"
 
-#: src/app/mainwindow.cpp:275
+#: src/app/mainwindow.cpp:286
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Walk through all indexed folders again and refresh the index."
 msgstr "Ponownie przegląda wszystkie indeksowane katalogi i odświeża indeks."
 
-#: src/app/mainwindow.cpp:289
+#: src/app/mainwindow.cpp:300
 #, kde-format
 msgctxt "@action"
 msgid "Match &Case"
 msgstr "Uwzględniaj &wielkość liter"
 
-#: src/app/mainwindow.cpp:290
+#: src/app/mainwindow.cpp:301
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Distinguish between capital and small letters while searching."
 msgstr "Podczas wyszukiwania wielkie i małe litery będą rozróżniane."
 
-#: src/app/mainwindow.cpp:293
+#: src/app/mainwindow.cpp:304
 #, kde-format
 msgctxt "@action"
 msgid "&Regular Expression"
 msgstr "Wyrażenie &regularne"
 
-#: src/app/mainwindow.cpp:294
+#: src/app/mainwindow.cpp:305
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Treat the search text as a regular expression."
 msgstr "Szukany tekst zostanie użyty jako wyrażenie regularne."
 
-#: src/app/mainwindow.cpp:297
+#: src/app/mainwindow.cpp:308
 #, kde-format
 msgctxt "@action"
 msgid "Search in &Path"
 msgstr "Szukaj też w ś&cieżce"
 
-#: src/app/mainwindow.cpp:298
+#: src/app/mainwindow.cpp:309
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Match the search text against the whole path, not just the name."
 msgstr "Szukany tekst zostanie porównany z całą ścieżką, a nie tylko z nazwą."
 
-#: src/app/mainwindow.cpp:316
+#: src/app/mainwindow.cpp:327
 #, kde-format
 msgctxt "@action"
 msgid "Open &With…"
 msgstr "Otwórz &za pomocą…"
 
-#: src/app/mainwindow.cpp:324
+#: src/app/mainwindow.cpp:335
 #, kde-format
 msgctxt "@action"
 msgid "Copy &Location"
 msgstr "Kopiuj ś&cieżkę"
 
-#: src/app/mainwindow.cpp:356
+#: src/app/mainwindow.cpp:367
 #, kde-format
 msgctxt "@info:status"
 msgid "Nothing found."
 msgstr "Nic nie znaleziono."
 
-#: src/app/mainwindow.cpp:358
+#: src/app/mainwindow.cpp:369
 #, kde-format
 msgctxt "@info:status files, folders, milliseconds"
 msgid "Found — files: %1, folders: %2 (%3 ms)"
 msgstr "Znaleziono – pliki: %1, katalogi: %2 (%3 ms)"
+
+#: src/app/mainwindow.cpp:506
+#, kde-format
+msgctxt "@info:status"
+msgid "Could not move to the trash: %1"
+msgstr "Nie udało się przenieść do kosza: %1"
 
 #: src/app/resultsmodel.cpp:149
 #, kde-format

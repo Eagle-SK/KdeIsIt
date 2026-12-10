@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+  <!-- KdeIsIt: priečinok s lupou a bleskom (bleskové hľadanie podľa názvu) -->
+  <defs>
+    <linearGradient id="folder" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fb6ef"/>
+      <stop offset="1" stop-color="#1d8fd6"/>
+    </linearGradient>
+    <linearGradient id="tab" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a8fcf"/>
+      <stop offset="1" stop-color="#1a77b4"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3eef6"/>
+    </linearGradient>
+  </defs>
+  <!-- zadná časť priečinka so záložkou -->
+  <path d="M10 24a6 6 0 0 1 6-6h28l8 9h60a6 6 0 0 1 6 6v61a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="url(#tab)"/>
+  <!-- predná časť priečinka -->
+  <path d="M10 39a6 6 0 0 1 6-6h96a6 6 0 0 1 6 6v55a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="url(#folder)"/>
+  <path d="M10 39a6 6 0 0 1 6-6h96a6 6 0 0 1 6 6v2a6 6 0 0 0-6-6H16a6 6 0 0 0-6 6z" fill="#ffffff" opacity=".35"/>
+  <!-- rúčka lupy -->
+  <path d="M95 93l20 20" stroke="#232629" stroke-width="13" stroke-linecap="round"/>
+  <path d="M95 93l20 20" stroke="#4d5358" stroke-width="7" stroke-linecap="round"/>
+  <!-- sklo lupy -->
+  <circle cx="76" cy="74" r="27" fill="url(#lens)" stroke="#232629" stroke-width="8"/>
+  <!-- blesk -->
+  <path d="M80 54L63 78h11l-5 19 18-26H76z" fill="#f6c32b" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/>
+</svg>

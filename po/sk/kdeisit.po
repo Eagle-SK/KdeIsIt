@@ -5,169 +5,175 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kdeisit\n"
 "Report-Msgid-Bugs-To: martinsky@speedex.sk\n"
-"POT-Creation-Date: 2026-12-05 12:03+0100\n"
+"POT-Creation-Date: 2026-12-10 09:08+0100\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: src/app/main.cpp:18
+#: src/app/main.cpp:19
 #, kde-format
 msgctxt "@title"
 msgid "KdeIsIt"
 msgstr "KdeIsIt"
 
-#: src/app/main.cpp:20
+#: src/app/main.cpp:21
 #, kde-format
 msgctxt "@info"
 msgid "Lightning-fast file search by name"
 msgstr "Bleskové vyhľadávanie súborov podľa názvu"
 
-#: src/app/main.cpp:22
+#: src/app/main.cpp:23
 #, kde-format
 msgctxt "@info:credit"
 msgid "© 2026 Jozef Martinský"
 msgstr "© 2026 Jozef Martinský"
 
-#: src/app/main.cpp:25
+#: src/app/main.cpp:26
 #, kde-format
 msgctxt "@info:credit"
 msgid "Author of FSearch, which the search engine was forked from"
 msgstr "Autor programu FSearch, z ktorého vychádza vyhľadávací engine"
 
-#: src/app/main.cpp:35
+#: src/app/main.cpp:36
 #, kde-format
 msgctxt "@info:shell"
 msgid "Search only in this folder and its subfolders."
 msgstr "Hľadať len v tomto priečinku a jeho podpriečinkoch."
 
-#: src/app/main.cpp:36
+#: src/app/main.cpp:37
 #, kde-format
 msgctxt "@info:shell"
 msgid "Start without a window, only to answer searches from other programs."
 msgstr "Spustiť bez okna, len na odpovedanie na hľadania z iných programov."
 
-#: src/app/main.cpp:39
+#: src/app/main.cpp:40
 #, kde-format
 msgctxt "@info:shell"
 msgid "Text to search for right after start."
 msgstr "Text, ktorý sa má vyhľadať hneď po spustení."
 
-#: src/app/mainwindow.cpp:77
+#: src/app/mainwindow.cpp:84
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Type part of a file or folder name…"
 msgstr "Napíšte časť názvu súboru alebo priečinka…"
 
-#: src/app/mainwindow.cpp:94
+#: src/app/mainwindow.cpp:101
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Search everywhere again, not only in this folder."
 msgstr "Znova hľadať všade, nielen v tomto priečinku."
 
-#: src/app/mainwindow.cpp:132
+#: src/app/mainwindow.cpp:139
 #, kde-format
 msgctxt "@info:status"
 msgid "Loading index…"
 msgstr "Načítavam index…"
 
-#: src/app/mainwindow.cpp:174 src/app/mainwindow.cpp:189
-#: src/app/mainwindow.cpp:195
+#: src/app/mainwindow.cpp:184 src/app/mainwindow.cpp:199
+#: src/app/mainwindow.cpp:205
 #, kde-format
 msgctxt "@info:status"
 msgid "In the index — files: %1, folders: %2"
 msgstr "V indexe – súbory: %1, priečinky: %2"
 
-#: src/app/mainwindow.cpp:179
+#: src/app/mainwindow.cpp:189
 #, kde-format
 msgctxt "@info:status"
 msgid "Updating the index…"
 msgstr "Aktualizujem index…"
 
-#: src/app/mainwindow.cpp:183
+#: src/app/mainwindow.cpp:193
 #, kde-format
 msgctxt "@info:status"
 msgid "Updating the index: %1"
 msgstr "Aktualizujem index: %1"
 
-#: src/app/mainwindow.cpp:259
+#: src/app/mainwindow.cpp:270
 #, kde-format
 msgctxt "@info folder path"
 msgid "Searching only in %1"
 msgstr "Hľadá sa len v priečinku %1"
 
-#: src/app/mainwindow.cpp:273
+#: src/app/mainwindow.cpp:284
 #, kde-format
 msgctxt "@action"
 msgid "&Update Index"
 msgstr "&Aktualizovať index"
 
-#: src/app/mainwindow.cpp:275
+#: src/app/mainwindow.cpp:286
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Walk through all indexed folders again and refresh the index."
 msgstr "Znova prejde všetky indexované priečinky a obnoví index."
 
-#: src/app/mainwindow.cpp:289
+#: src/app/mainwindow.cpp:300
 #, kde-format
 msgctxt "@action"
 msgid "Match &Case"
 msgstr "Rozlišovať &veľkosť písmen"
 
-#: src/app/mainwindow.cpp:290
+#: src/app/mainwindow.cpp:301
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Distinguish between capital and small letters while searching."
 msgstr "Pri hľadaní sa budú rozlišovať veľké a malé písmená."
 
-#: src/app/mainwindow.cpp:293
+#: src/app/mainwindow.cpp:304
 #, kde-format
 msgctxt "@action"
 msgid "&Regular Expression"
 msgstr "&Regulárny výraz"
 
-#: src/app/mainwindow.cpp:294
+#: src/app/mainwindow.cpp:305
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Treat the search text as a regular expression."
 msgstr "Hľadaný text sa použije ako regulárny výraz."
 
-#: src/app/mainwindow.cpp:297
+#: src/app/mainwindow.cpp:308
 #, kde-format
 msgctxt "@action"
 msgid "Search in &Path"
 msgstr "Hľadať aj v &ceste"
 
-#: src/app/mainwindow.cpp:298
+#: src/app/mainwindow.cpp:309
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Match the search text against the whole path, not just the name."
 msgstr "Hľadaný text sa porovná s celou cestou, nielen s názvom."
 
-#: src/app/mainwindow.cpp:316
+#: src/app/mainwindow.cpp:327
 #, kde-format
 msgctxt "@action"
 msgid "Open &With…"
 msgstr "Otvoriť &pomocou…"
 
-#: src/app/mainwindow.cpp:324
+#: src/app/mainwindow.cpp:335
 #, kde-format
 msgctxt "@action"
 msgid "Copy &Location"
 msgstr "Kopírovať &cestu"
 
-#: src/app/mainwindow.cpp:356
+#: src/app/mainwindow.cpp:367
 #, kde-format
 msgctxt "@info:status"
 msgid "Nothing found."
 msgstr "Nič sa nenašlo."
 
-#: src/app/mainwindow.cpp:358
+#: src/app/mainwindow.cpp:369
 #, kde-format
 msgctxt "@info:status files, folders, milliseconds"
 msgid "Found — files: %1, folders: %2 (%3 ms)"
 msgstr "Nájdené – súbory: %1, priečinky: %2 (%3 ms)"
+
+#: src/app/mainwindow.cpp:506
+#, kde-format
+msgctxt "@info:status"
+msgid "Could not move to the trash: %1"
+msgstr "Nepodarilo sa presunúť do koša: %1"
 
 #: src/app/resultsmodel.cpp:149
 #, kde-format

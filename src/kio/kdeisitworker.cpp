@@ -7,7 +7,7 @@
 //   kdeisit:/?q=faktúra                   to isté, dotaz ako parameter
 //
 // Worker nemá vlastný index: pýta sa bežiaceho KdeIsIt cez D-Bus
-// (sk.martinsky.kdeisit /Search Find); ak nebeží, D-Bus ho spustí na pozadí.
+// (sk.speedex.kdeisit /Search Find); ak nebeží, D-Bus ho spustí na pozadí.
 // Položky nesú skutočnú adresu file:// (UDS_URL), takže otvorenie, kopírovanie,
 // premenovanie či kôš robí Dolphin priamo nad skutočnými súbormi.
 
@@ -83,9 +83,9 @@ public:
             return KIO::WorkerResult::pass();
         }
 
-        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("sk.martinsky.kdeisit"),
+        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("sk.speedex.kdeisit"),
                                                            QStringLiteral("/Search"),
-                                                           QStringLiteral("sk.martinsky.kdeisit.Search"),
+                                                           QStringLiteral("sk.speedex.kdeisit.Search"),
                                                            QStringLiteral("Find"));
         call << s.query << s.folder << uint(MaxResults);
         // prvé spustenie KdeIsIt načíta index (desatiny sekundy) — rezerva na pomalý disk

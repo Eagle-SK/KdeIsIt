@@ -2,6 +2,7 @@
 #include "remotesources.h"
 
 #include <KConfigGroup>
+#include <KSandbox>
 #include <KSharedConfig>
 
 #include <QCryptographicHash>
@@ -58,7 +59,8 @@ QList<QByteArray> fields(const QByteArray &line)
 QList<Mount> readFstab()
 {
     QList<Mount> mounts;
-    QFile f(QStringLiteral("/etc/fstab"));
+    // vo Flatpaku je /etc z runtimu; fstab hostiteľa je v /run/host/etc (len s právom host-etc)
+    QFile f(KSandbox::isFlatpak() ? QStringLiteral("/run/host/etc/fstab") : QStringLiteral("/etc/fstab"));
     if (!f.open(QIODevice::ReadOnly))
         return mounts;
     for (const QByteArray &line : f.readAll().split('\n')) {

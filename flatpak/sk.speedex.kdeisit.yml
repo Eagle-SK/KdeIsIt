@@ -1,0 +1,52 @@
+# Flatpak KdeIsIt pre systémy bez KDE Frameworks 6 (Ubuntu 24.04, Linux Mint 22, Debian 12 …).
+#   flatpak-builder --user --install --force-clean build flatpak/sk.speedex.kdeisit.yml
+id: sk.speedex.kdeisit
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: kdeisit
+# preklady priamo v aplikácii: súbor .flatpak (vydanie na GitHube) samostatné rozšírenie .Locale neobsahuje
+separate-locales: false
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # vyhľadávanie podľa názvu potrebuje vidieť všetky priečinky; zápis kvôli „Presunúť do koša“
+  # (portál Trash vyžaduje, aby aplikácia mala do súboru právo zapisovať) a Vlastnostiam
+  - --filesystem=host
+  # indexy vzdialených diskov sa sťahujú cez ssh/rsync zo servera s kdeisit-server
+  - --share=network
+  - --socket=ssh-auth
+  # „Otvoriť priečinok“ označí súbor v správcovi súborov
+  - --talk-name=org.freedesktop.FileManager1
+cleanup:
+  - /share/man
+modules:
+  - name: rsync
+    config-opts:
+      - --disable-md2man
+    cleanup:
+      - /bin/rrsync
+      - /bin/rsync-ssl
+    sources:
+      - type: archive
+        url: https://download.samba.org/pub/rsync/src/rsync-3.5.2.tar.gz
+        sha256: a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
+
+  - name: kdeisit
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    cleanup:
+      # integrácia s Dolphinom a server: systémový Dolphin doplnky z Flatpaku nenačíta
+      - /bin/kdeisit-server
+      - /lib/plugins/kf6/kio
+      - /share/kio
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - github-mirror
+          - build

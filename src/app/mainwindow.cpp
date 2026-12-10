@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "mainwindow.h"
+#include "portal.h"
 #include "resultsmodel.h"
 #include "remotesources.h"
 #include "searchservice.h"
@@ -13,6 +14,7 @@
 #include <KIO/OpenUrlJob>
 #include <KLocalizedString>
 #include <KPropertiesDialog>
+#include <KSandbox>
 #include <KSharedConfig>
 #include <KSqueezedTextLabel>
 #include <KStandardAction>
@@ -493,6 +495,17 @@ void MainWindow::moveToTrash()
     const QList<QUrl> urls = selectedUrls();
     if (urls.isEmpty())
         return;
+    if (KSandbox::isFlatpak()) {
+        // vo Flatpaku cez portál, inak by súbory skončili v koši sandboxu; bez potvrdenia ako
+        // predvolene v KDE (kôš sa dá vrátiť)
+        QStringList failed;
+        for (const QUrl &url : urls)
+            if (!Portal::trashFile(url.toLocalFile()))
+                failed << url.toLocalFile();
+        if (!failed.isEmpty())
+            statusBar()->showMessage(i18nc("@info:status", "Could not move to the trash: %1", failed.join(QStringLiteral(", "))), 10000);
+        return;
+    }
     // potvrdenie podľa nastavení KDE, rovnako ako v Dolphine
     auto *job = new KIO::DeleteOrTrashJob(urls, KIO::AskUserActionInterface::Trash, KIO::AskUserActionInterface::DefaultConfirmation, this);
     job->start();

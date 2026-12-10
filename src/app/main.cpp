@@ -26,10 +26,11 @@ int main(int argc, char *argv[])
                     i18nc("@info:credit", "Author of FSearch, which the search engine was forked from"),
                     QString(),
                     QStringLiteral("https://github.com/cboxdoerfer/fsearch"));
-    about.setDesktopFileName(QStringLiteral("sk.martinsky.kdeisit"));
-    about.setOrganizationDomain("martinsky.sk"); // D-Bus meno sk.martinsky.kdeisit
+    about.setDesktopFileName(QStringLiteral("sk.speedex.kdeisit"));
+    about.setOrganizationDomain("speedex.sk"); // D-Bus meno sk.speedex.kdeisit
     KAboutData::setApplicationData(about);
-    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("system-search")));
+    // vlastná ikona; system-search, keď beží nenainštalovaný z adresára zostavenia
+    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("sk.speedex.kdeisit"), QIcon::fromTheme(QStringLiteral("system-search"))));
 
     QCommandLineParser parser;
     about.setupCommandLine(&parser);

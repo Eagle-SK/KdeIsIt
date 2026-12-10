@@ -2,9 +2,9 @@
 // D-Bus rozhranie hľadania pre ostatné časti KDE (doplnok kdeisit: v Dolphine,
 // neskôr KRunner). Index je v pamäti len raz — v bežiacom KdeIsIt.
 //
-//   služba    sk.martinsky.kdeisit
+//   služba    sk.speedex.kdeisit
 //   objekt    /Search
-//   rozhranie sk.martinsky.kdeisit.Search
+//   rozhranie sk.speedex.kdeisit.Search
 //   Find(query s, folder s, limit u) → (paths as, sizes ax, mtimes ax, folders ab)
 #pragma once
 
@@ -18,7 +18,7 @@
 class SearchService : public QObject, protected QDBusContext
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "sk.martinsky.kdeisit.Search")
+    Q_CLASSINFO("D-Bus Interface", "sk.speedex.kdeisit.Search")
 public:
     SearchService(KdeIsIt::Database *db, QObject *parent = nullptr);
 

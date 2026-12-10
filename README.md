@@ -7,8 +7,8 @@ in the spirit of [Everything](https://www.voidtools.com/) on Windows, but native
 ![KdeIsIt searching for “invoice”](docs/screenshots/search.png)
 
 **[Download](https://github.com/Eagle-SK/KdeIsIt/releases/latest)** — `.deb` packages for
-Ubuntu / Kubuntu **26.04 and newer** and for **Debian 13**. KdeIsIt needs KDE Frameworks 6,
-so it cannot be installed on Ubuntu 24.04, Linux Mint 22 or Debian 12 —
+Ubuntu / Kubuntu **26.04 and newer** and for **Debian 13**, and a **Flatpak** for everything
+else, including Ubuntu 24.04, Linux Mint 22 and Debian 12 —
 [which file and how to install](#installation) · *[Slovenská verzia nižšie](#po-slovensky)*
 
 ## Why “KdeIsIt”?
@@ -59,6 +59,7 @@ family), so the release is part of the file name. Pick yours in the
 | --- | --- |
 | Ubuntu / Kubuntu 26.04 and newer, and systems based on them | `kdeisit_<version>_ubuntu26.04_amd64.deb` |
 | Debian 13 (trixie), LMDE 7 | `kdeisit_<version>_debian13_amd64.deb` |
+| anything else: Ubuntu 24.04, Linux Mint 22, Debian 12, Fedora … | `kdeisit_<version>_x86_64.flatpak` — [see below](#flatpak-ubuntu-2404-linux-mint-22-debian-12-and-others) |
 
 Install it with `apt`, which also downloads the libraries it needs:
 
@@ -73,11 +74,26 @@ the release are something else — an optional part for [network drives](#networ
 Then start **KdeIsIt** from the application menu. Tip: in *System Settings → Keyboard →
 Shortcuts* add KdeIsIt and give it a global shortcut such as <kbd>Meta</kbd>+<kbd>F</kbd>.
 
-### Ubuntu / Kubuntu 24.04 and older, Linux Mint 22, Debian 12
+### Flatpak (Ubuntu 24.04, Linux Mint 22, Debian 12 and others)
 
-KdeIsIt cannot be installed there: these releases have no KDE Frameworks 6 (and only
-Qt 6.4), so `apt` reports unmet dependencies and building from source is not possible
-either.
+Ubuntu 24.04, Linux Mint 22 and Debian 12 have no KDE Frameworks 6 (and only Qt 6.4), so
+the `.deb` packages cannot be installed there. The Flatpak brings its own KDE libraries
+and runs on any distribution with Flatpak:
+
+```sh
+flatpak install --user ./kdeisit_*_x86_64.flatpak
+```
+
+The first install downloads the KDE runtime from Flathub (several hundred MB, shared with
+other KDE Flatpaks). Linux Mint has Flatpak and Flathub ready; on other systems set them up
+first — [flathub.org/setup](https://flathub.org/setup).
+
+The Flatpak searches your home folder and other disks just like the `.deb`, and *Move to
+Trash* uses your normal trash. What it cannot do is add the **Dolphin integration** — the
+right-click menu and the `kdeisit:/` address — because Dolphin cannot load plugins from a
+Flatpak. Also, like every Flatpak app, it opens files through the desktop portal, which
+asks which application to use the first few times you open a given file type and remembers
+the choice after that. On Plasma 6 systems with a `.deb` available, prefer the `.deb`.
 
 ### Other distributions, building from source
 
@@ -191,8 +207,12 @@ odpovedá. Zároveň sa dá čítať po anglicky ako „KDE is it“.
 je balík `kdeisit_<verzia>_ubuntu26.04_amd64.deb` pre Ubuntu/Kubuntu 26.04 a novšie
 a `kdeisit_<verzia>_debian13_amd64.deb` pre Debian 13 a LMDE 7. Inštaluje sa cez
 `sudo apt install ./kdeisit_*_ubuntu26.04_amd64.deb` (apt si sám stiahne potrebné knižnice,
-`dpkg -i` nie). Na Ubuntu 24.04, Linux Mint 22 a Debian 12 sa nainštalovať nedá, chýba tam
-KDE Frameworks 6. Zostavenie zo zdrojových kódov je opísané vyššie v časti
+`dpkg -i` nie). Pre Ubuntu 24.04, Linux Mint 22, Debian 12 a ostatné distribúcie je
+v tom istom vydaní Flatpak `kdeisit_<verzia>_x86_64.flatpak`: inštaluje sa cez
+`flatpak install --user ./kdeisit_*_x86_64.flatpak` a pri prvej inštalácii si z Flathubu
+stiahne knižnice KDE. Vyhľadáva rovnako, len bez integrácie s Dolphinom (pravý klik,
+adresa `kdeisit:/`) a pri prvých otvoreniach daného typu súboru sa systém spýta, akou
+aplikáciou ho otvoriť (tak to majú všetky aplikácie vo Flatpaku). Zostavenie zo zdrojových kódov je opísané vyššie v časti
 *Other distributions, building from source*.
 
 Vyhľadávací engine vychádza z jadra programu FSearch (Christian Boxdörfer), za čo

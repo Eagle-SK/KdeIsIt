@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 <component type="desktop-application">
-  <id>sk.martinsky.kdeisit</id>
+  <id>sk.speedex.kdeisit</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
   <name>KdeIsIt</name>
@@ -20,9 +20,9 @@
       <image>https://raw.githubusercontent.com/Eagle-SK/KdeIsIt/main/docs/screenshots/search.png</image>
     </screenshot>
   </screenshots>
-  <launchable type="desktop-id">sk.martinsky.kdeisit.desktop</launchable>
-  <developer id="sk.martinsky">
-    <name>Jozef Martinský</name>
+  <launchable type="desktop-id">sk.speedex.kdeisit.desktop</launchable>
+  <developer id="sk.speedex">
+    <name>Speedex</name>
   </developer>
   <provides>
     <binary>kdeisit</binary>
@@ -32,6 +32,11 @@
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2026-12-10">
+      <description>
+        <p>Flatpak for distributions without KDE Frameworks 6, such as Ubuntu 24.04, Linux Mint 22 and Debian 12. New application icon.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-09"/>
     <release version="0.1.0" date="2026-12-05"/>
   </releases>

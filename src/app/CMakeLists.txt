@@ -4,6 +4,7 @@ add_executable(kdeisit
     resultsmodel.cpp resultsmodel.h
     searchservice.cpp searchservice.h
     remotesources.cpp remotesources.h
+    portal.cpp portal.h
     kdeisit.qrc
 )
 set_target_properties(kdeisit PROPERTIES AUTOMOC ON AUTORCC ON)
@@ -23,12 +24,13 @@ target_link_libraries(kdeisit PRIVATE
     KF6::KIOWidgets
 )
 install(TARGETS kdeisit ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-install(FILES sk.martinsky.kdeisit.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES sk.speedex.kdeisit.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES icons/sk.speedex.kdeisit.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 
 # D-Bus aktivácia: doplnok kdeisit: spustí KdeIsIt na pozadí, ak nebeží
-configure_file(sk.martinsky.kdeisit.service.in ${CMAKE_CURRENT_BINARY_DIR}/sk.martinsky.kdeisit.service)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/sk.martinsky.kdeisit.service DESTINATION ${KDE_INSTALL_DBUSSERVICEDIR})
+configure_file(sk.speedex.kdeisit.service.in ${CMAKE_CURRENT_BINARY_DIR}/sk.speedex.kdeisit.service)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/sk.speedex.kdeisit.service DESTINATION ${KDE_INSTALL_DBUSSERVICEDIR})
 
 # pravý klik na priečinok v Dolphine (lokálne service menu musí byť spustiteľné)
 install(PROGRAMS kdeisit-search-folder.desktop DESTINATION ${KDE_INSTALL_DATADIR}/kio/servicemenus)
-install(FILES sk.martinsky.kdeisit.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+install(FILES sk.speedex.kdeisit.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
